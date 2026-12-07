@@ -1,0 +1,335 @@
+{
+  "title": "Sora vs Aya",
+  "world": {
+    "look": "dusk",
+    "seed": 7
+  },
+  "grade": "warm",
+  "glow": 0.22,
+  "cast": {
+    "hero": {
+      "character": "sora",
+      "at": [
+        -16,
+        0
+      ],
+      "face": 90,
+      "actions": [
+        {
+          "do": "idle",
+          "for": 1.5,
+          "expr": "determined"
+        },
+        {
+          "do": "handSign",
+          "for": 1.2,
+          "expr": "determined",
+          "aura": true
+        },
+        {
+          "do": "charge",
+          "for": 1.0,
+          "expr": "shout",
+          "aura": true
+        },
+        {
+          "do": "ninjaRun",
+          "for": 2.6,
+          "speed": 6.5,
+          "expr": "determined"
+        },
+        {
+          "do": "jump",
+          "for": 0.3,
+          "expr": "shout"
+        },
+        {
+          "do": "air",
+          "for": 0.75,
+          "dist": 3.2,
+          "height": 1.6,
+          "expr": "shout"
+        },
+        {
+          "do": "land",
+          "for": 0.75,
+          "impact": true,
+          "expr": "angry"
+        },
+        {
+          "do": "punch",
+          "for": 0.9,
+          "dist": 0.6,
+          "impact": true,
+          "expr": "shout",
+          "orb": "#5ff0e0"
+        },
+        {
+          "do": "hero",
+          "for": 6,
+          "expr": "grin"
+        }
+      ]
+    },
+    "rival": {
+      "character": "aya",
+      "at": [
+        5.75,
+        0
+      ],
+      "face": -90,
+      "actions": [
+        {
+          "do": "crossArms",
+          "for": 7.2,
+          "expr": "smirk"
+        },
+        {
+          "do": "stance",
+          "for": 1.2,
+          "expr": "determined"
+        },
+        {
+          "do": "hit",
+          "for": 0.35,
+          "dist": -0.6,
+          "expr": "hurt"
+        },
+        {
+          "do": "fall",
+          "for": 1.4,
+          "dist": -2.6,
+          "expr": "hurt"
+        },
+        {
+          "do": "lie",
+          "for": 6
+        }
+      ]
+    }
+  },
+  "shots": [
+    {
+      "len": 1.4,
+      "s": 0.0,
+      "cam": "lowWide",
+      "angle": 120,
+      "push": 0.25,
+      "title": [
+        "سورا ضد آيا",
+        "تجربة أنمي 3D"
+      ],
+      "dist": 5.5
+    },
+    {
+      "len": 0.9,
+      "s": 0.4,
+      "rate": 0.8,
+      "cam": "eyes",
+      "fx": [
+        "glint"
+      ],
+      "tags": [
+        {
+          "on": "hero",
+          "text": "سورا",
+          "at": 0.2
+        }
+      ]
+    },
+    {
+      "len": 1.0,
+      "s": 0.9,
+      "cam": "full",
+      "on": "rival",
+      "angle": 25,
+      "camY": 0.5,
+      "tags": [
+        {
+          "on": "rival",
+          "text": "آيا",
+          "at": 0.2
+        }
+      ]
+    },
+    {
+      "len": 0.7,
+      "s": 1.6,
+      "cam": "face",
+      "on": "rival",
+      "angle": -25,
+      "expr": {
+        "rival": "smirk"
+      }
+    },
+    {
+      "len": 1.1,
+      "s": 1.6,
+      "cam": "medium",
+      "angle": 30,
+      "push": 0.2
+    },
+    {
+      "len": 1.0,
+      "s": 2.7,
+      "cam": "lowWide",
+      "angle": 35,
+      "fx": [
+        "focus"
+      ],
+      "shake": 0.02
+    },
+    {
+      "len": 1.0,
+      "s": 3.0,
+      "rate": 0.6,
+      "cam": "orbit",
+      "orbit": [
+        -50,
+        40
+      ],
+      "dist": 2.8
+    },
+    {
+      "len": 0.9,
+      "s": 3.75,
+      "cam": "sideLow",
+      "fx": [
+        "speed"
+      ]
+    },
+    {
+      "len": 0.8,
+      "cam": "behind",
+      "fx": [
+        "speed"
+      ]
+    },
+    {
+      "len": 0.7,
+      "cam": "medium",
+      "angle": 60,
+      "fx": [
+        "speed"
+      ],
+      "roll": 0.12
+    },
+    {
+      "len": 0.7,
+      "s": 6.25,
+      "rate": 0.6,
+      "cam": "lowWide",
+      "angle": 70,
+      "fx": [
+        "focus"
+      ]
+    },
+    {
+      "len": 0.8,
+      "rate": 0.5,
+      "cam": "top"
+    },
+    {
+      "len": 1.1,
+      "s": 7.32,
+      "rate": 0.8,
+      "cam": "full",
+      "angle": 40,
+      "camY": 0.35
+    },
+    {
+      "len": 1.1,
+      "s": 8.1,
+      "rate": 0.7,
+      "cam": "two",
+      "with": "rival",
+      "side": -1
+    },
+    {
+      "len": 1.2,
+      "s": 8.28,
+      "rate": 0.25,
+      "cam": "orbit",
+      "orbit": [
+        80,
+        30
+      ],
+      "dist": 2.6,
+      "fx": [
+        "freeze"
+      ],
+      "grade": "blueprint",
+      "arrows": [
+        {
+          "to": "fist.R",
+          "text": "الطاقة في القبضة"
+        },
+        {
+          "to": "foot.L",
+          "text": "دفع القدم"
+        }
+      ]
+    },
+    {
+      "len": 1.0,
+      "s": 8.4,
+      "cam": "full",
+      "on": "rival",
+      "angle": 50
+    },
+    {
+      "len": 0.8,
+      "s": 9.4,
+      "cam": "full",
+      "on": "rival",
+      "angle": 80,
+      "camY": 0.6
+    },
+    {
+      "len": 2.2,
+      "s": 10.0,
+      "cam": "hero",
+      "angle": 20
+    },
+    {
+      "len": 1.1,
+      "s": 12.2,
+      "cam": "face",
+      "angle": 15,
+      "expr": {
+        "hero": "grin"
+      }
+    }
+  ],
+  "captions": [
+    [
+      0.1,
+      3.3,
+      "سورا ما يستسلم أبداً"
+    ],
+    [
+      4.1,
+      6.1,
+      "يجمع الطاقة في يده"
+    ],
+    [
+      6.3,
+      10.2,
+      "يجري ويقفز ويهبط بكل قوته"
+    ],
+    [
+      10.4,
+      14.3,
+      "وضربة وحدة تكفي"
+    ],
+    [
+      15.2,
+      18.0,
+      "اكتبلي مين تحب يواجه سورا"
+    ]
+  ],
+  "banner": {
+    "at": 18.1,
+    "text": "تابع للجزء الثاني"
+  }
+}

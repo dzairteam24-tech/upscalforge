@@ -1,0 +1,9 @@
+{
+  "name": "Sora",
+  "note": "Original loud, never-give-up ninja: copper-red hair, teal jacket, cyan eyes, teal aura.",
+  "model": "AvatarSample_B",
+  "vrm": { "colors": { "hair": "#c8462a", "top": "#1f6f6a", "bottom": "#1d2230", "shoes": "#2a1c18", "eyes": "#3fd0c0" }, "outline": 0.0022, "ink": "#1a1220" },
+  "face": { "expression": "determined" },
+  "accessories": [],
+  "aura": "#3fe0d0"
+}
