@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { V3, rnd, col, css, lerp, clamp, DEG } from './util.js';
 import { toon, inked } from './toon.js';
-import { buildRig, buildBody, headGeo, headShape } from './body.js';
+import { buildRig, buildBody, headGeo, skinShade, skinShade as skinShadeOf } from './body.js';
 
 // ---------------------------------------------------------------- geometry helpers
 /** A tapered, slightly flat strand along a quadratic curve, ending in a point. out = the head's outward direction. */
@@ -63,12 +63,19 @@ function drawFace(spec, exprName) {
   const cv = document.createElement('canvas'); cv.width = cv.height = FACE_PX; const g = cv.getContext('2d');
   const style = F.eyes || 'round';
   const eyeCol = col(F.eyeColor || '#3d6fd6'), lash = css(F.lashColor || '#1b1416');
-  const skinShade = css(new THREE.Color(col(spec.body?.skin || '#f3cfb3')).multiplyScalar(0.8));
+  const skinShade = css(skinShadeOf(spec));
   const ES = F.eyeSize ?? 1.18, EW = ({ round: 178, sharp: 190, cute: 190, narrow: 190 }[style] ?? 178) * ES;
   const EH = ({ round: 165, sharp: 112, cute: 190, narrow: 70 }[style] ?? 165) * ES;
   const ex = 0.37 * (F.eyeSpacing ?? 1), eth = 1.63 + (F.eyeHeight ?? 0);
   const ang = E.angry || 0, open = E.open ?? 1;
   g.lineCap = g.lineJoin = 'round';
+  // hair shadow on the forehead: a jagged band that follows the fringe (shows between the locks)
+  if ((spec.hair?.style || 'spiky') !== 'bald' && F.hairShadow !== false) {
+    const r0 = rnd((spec.hair?.seed ?? 7) + 3); g.fillStyle = skinShade; g.globalAlpha = 0.75; g.beginPath(); g.moveTo(0, 0);
+    const base = fy(eth - 0.36 + (F.hairShadowDrop ?? 0));
+    for (let x = 0; x <= FACE_PX; x += 48) { g.lineTo(x, base + (x / 48 % 2 ? 46 + r0() * 40 : -10 - r0() * 20) - Math.pow((x - 512) / 512, 2) * 120); }
+    g.lineTo(FACE_PX, 0); g.closePath(); g.fill(); g.globalAlpha = 1;
+  }
 
   for (const sx of [-1, 1]) {
     const cx = fx(sx * ex * PHI_SPAN / 1.8), cy = fy(eth);
@@ -102,6 +109,9 @@ function drawFace(spec, exprName) {
     g.fillStyle = gr; g.beginPath(); g.ellipse(icx, icy, irx, iry, 0, 0, 7); g.fill();
     g.strokeStyle = css(dark); g.lineWidth = 7; g.stroke();
     g.fillStyle = css(eyeCol.clone().multiplyScalar(0.15)); g.beginPath(); g.ellipse(icx, icy - iry * 0.05, irx * 0.42 * (F.pupil ?? 1), iry * 0.45 * (F.pupil ?? 1), 0, 0, 7); g.fill();
+    g.strokeStyle = css(eyeCol.clone().lerp(new THREE.Color(1, 1, 1), 0.25)); g.lineWidth = 3; g.globalAlpha = 0.55;
+    for (let a = 0.3; a < Math.PI - 0.3; a += 0.32) { g.beginPath(); g.moveTo(icx + Math.cos(a) * irx * 0.5, icy + Math.sin(a) * iry * 0.5); g.lineTo(icx + Math.cos(a) * irx * 0.9, icy + Math.sin(a) * iry * 0.9); g.stroke(); }
+    g.globalAlpha = 1;
     if (F.glow) { g.fillStyle = 'rgba(255,255,255,.25)'; g.beginPath(); g.ellipse(icx, icy + iry * 0.45, irx * 0.75, iry * 0.3, 0, 0, 7); g.fill(); }
     // lid shadow and highlights
     g.fillStyle = 'rgba(40,30,60,.28)'; g.fillRect(cx - EW, topY - 40, EW * 2, EH * 0.28 + 40);
@@ -115,11 +125,15 @@ function drawFace(spec, exprName) {
     g.lineTo(outer[0] + sx * (F.lashFlick ?? 26), outer[1] - 30 + ang * 8);
     g.lineTo(outer[0] - sx * 4, outer[1] + 14);
     g.bezierCurveTo(cx + sx * EW * 0.25, topY + 14, cx - sx * EW * 0.25, topY + 16, inner[0], inner[1] + 6); g.closePath(); g.fill();
+    g.strokeStyle = skinShade; g.lineWidth = 6; g.beginPath(); g.moveTo(cx - sx * EW * 0.18, topY - 20 + ang * 6);
+    g.quadraticCurveTo(cx + sx * EW * 0.15, topY - 34 + ang * 10, cx + sx * EW * 0.48, topY - 6 + ang * 12); g.stroke();
     // lower lash: a short line at the outer half
     g.strokeStyle = lash; g.lineWidth = 6; g.beginPath(); g.moveTo(cx + sx * EW * 0.1, botY + 3); g.quadraticCurveTo(cx + sx * EW * 0.38, botY, outer[0] - sx * 6, outer[1] + 22); g.stroke();
   }
   // nose: a small shadow tick
-  g.strokeStyle = skinShade; g.lineWidth = 7; g.beginPath(); g.moveTo(fx(0.015), fy(1.86)); g.lineTo(fx(-0.012), fy(1.93)); g.stroke();
+  g.fillStyle = skinShade; g.globalAlpha = 0.7; g.beginPath(); g.moveTo(fx(0.01), fy(1.78)); g.lineTo(fx(0.05), fy(1.93)); g.lineTo(fx(0.0), fy(1.94)); g.closePath(); g.fill(); g.globalAlpha = 1;
+  g.strokeStyle = skinShade; g.lineWidth = 7; g.beginPath(); g.moveTo(fx(0.012), fy(1.9)); g.lineTo(fx(-0.016), fy(1.945)); g.stroke();
+  g.fillStyle = 'rgba(255,255,255,.7)'; g.beginPath(); g.arc(fx(-0.004), fy(1.9), 5, 0, 7); g.fill();
   // mouth
   const my = fy(2.1 + (F.mouthHeight ?? 0)), mx = fx(0), mw = 105 * (F.mouthWidth ?? 1);
   g.save(); g.translate(mx, my); g.scale(1.5, 1.5); g.translate(-mx, -my);
@@ -143,6 +157,7 @@ function drawFace(spec, exprName) {
     g.fillStyle = '#fbf6f0'; g.fillRect(mx - mw * 0.5, my - 18, mw, 14);
     if (F.fangs) { g.beginPath(); g.moveTo(mx + mw * 0.3, my - 6); g.lineTo(mx + mw * 0.4, my + 14); g.lineTo(mx + mw * 0.5, my - 6); g.fill(); }
   }
+  if (m === 'line' || m === 'flat' || m === 'smirk') { g.strokeStyle = skinShade; g.lineWidth = 6; g.beginPath(); g.moveTo(mx - mw * 0.18, my + 22); g.quadraticCurveTo(mx, my + 28, mx + mw * 0.18, my + 22); g.stroke(); }
   g.restore();
   // blush and marks
   if (F.blush) { g.fillStyle = 'rgba(255,110,120,.22)'; for (const sx of [-1, 1]) { g.beginPath(); g.ellipse(fx(sx * 0.4), fy(1.86), 70, 26, 0, 0, 7); g.fill(); } }
@@ -301,7 +316,7 @@ function buildAccessories(spec, ch) {
       grp.position.set(-d.shoulderW * 0.25, d.chest * 0.35, -d.shoulderW * 0.62); grp.rotation.set(-0.25, 0, a.kind === 'staff' ? 0.6 : -0.7); B.chest.add(grp);
     }
     if (a.type === 'pouch') { const p = inked(new THREE.BoxGeometry(0.05, 0.07, 0.06), toon(c), 1.4); p.position.set(-d.limbR * 1.7, -d.thigh * 0.18, -d.limbR * 0.3); B['thigh.R'].add(p); }
-    if (a.type === 'belt') { const t = inked(new THREE.TorusGeometry(d.hipW * 2.0, 0.02, 8, 32), toon(c), 1.6); t.rotation.x = Math.PI / 2; t.scale.set(1, 0.74, 1); t.position.y = 0.05; B.hips.add(t); }
+    // belts are drawn on the body by the garment shader (body.js)
     if (a.type === 'ears' || a.type === 'horns') {
       for (const s of [-1, 1]) { const S = C.clone().add(V3(s * R * 0.55, R * 0.75, -R * 0.1)), n = S.clone().sub(C).normalize();
         const geo = strandGeo(S, S.clone().addScaledVector(n, R * 0.3), S.clone().addScaledVector(n, R * 0.55).add(V3(s * R * 0.1, R * 0.2, 0)), R * (a.type === 'ears' ? 0.28 : 0.12), a.type === 'ears' ? 0.4 : 1, V3(0, 0, 1));
@@ -321,44 +336,30 @@ export function buildCharacter(spec) {
   const { bones: B, dims: d } = rig;
   const O = spec.outfit || {}, top = O.top || {}, bot = O.bottom || {};
   const skinC = col(spec.body?.skin || '#f3cfb3');
-  const skin = toon(skinC, { shade: spec.body?.skinShade || skinC.clone().multiplyScalar(0.82).lerp(new THREE.Color('#c86a7a'), 0.2), band: -0.15 });
-  const T = (c, fallback) => c ? toon(col(c)) : fallback;
-  const topM = T(top.color, toon('#2f3e5c'));
-  const sleeves = top.sleeves || 'long';
-  const mats = {
-    skin, top: topM, topAccent: T(top.accent, topM),
-    sleeveUpper: sleeves === 'none' ? skin : (top.accent && top.accentSleeves ? T(top.accent) : topM),
-    sleeveLower: sleeves === 'long' ? (top.sleeveColor ? T(top.sleeveColor) : topM) : skin,
-    bottom: T(bot.color, toon('#3a3a44')), shoes: T(O.shoes || '#1e1e24'), sole: T(O.sole || '#e8e4dc'),
-    hands: O.gloves ? T(O.gloves) : skin,
-  };
-  if (bot.type === 'shorts') mats.shin = skin;
-  buildBody(rig, mats, {
-    sleeves: sleeves === 'short' ? 'short' : sleeves, pants: bot.type, accentChest: !!top.accent && top.accentChest !== false, accentFrom: top.accentFrom,
-    shinWrap: bot.wrap ? T(bot.wrap) : null, cuffs: top.cuffs ? T(top.cuffs) : null, muscles: spec.body?.muscles,
-  });
-  // collar and zip
+  const skin = toon(skinC, { shade: skinShade(spec), band: -0.15 });
+  const body = buildBody(rig, spec);
+  // collar: a short tube round the neck base
   if (top.collar === 'high' || top.collar === 'popped') {
-    const cm = top.collarColor ? T(top.collarColor) : mats.topAccent;
-    const g = new THREE.CylinderGeometry(d.head * 0.27, d.head * 0.34, d.neck * (top.collar === 'popped' ? 2.4 : 1.5), 28, 1, true);
-    const c = inked(g, toon(col(top.collarColor || top.accent || top.color || '#2f3e5c'), { side: THREE.DoubleSide }), 1.8); c.position.set(0, d.neck * (top.collar === 'popped' ? 0.9 : 0.55), -0.005); B.neck.add(c); void cm;
+    const popped = top.collar === 'popped', sc = d.sc, hgt = (popped ? 0.11 : 0.07) * sc;
+    const g = new THREE.CylinderGeometry(0.058 * sc * (popped ? 1.15 : 1), 0.072 * sc * (popped ? 1.25 : 1), hgt, 32, 1, true);
+    const c = inked(g, toon(col(top.collarColor || top.accent || top.color || '#2f3e5c'), { side: THREE.DoubleSide }), 1.8);
+    c.position.set(0, hgt * 0.62, 0.004); B.neck.add(c);
   }
-  if (top.zip) { const z = new THREE.Mesh(new THREE.BoxGeometry(0.008, d.chest * 0.95, 0.006), toon(col(top.zip === true ? '#e8e4dc' : top.zip))); z.position.set(0, d.chest * 0.45, d.shoulderW * 0.62); B.chest.add(z); }
 
   // head: anime shape + ears + face decal
   const R = d.head / 2.16, C = V3(0, R * 0.95, R * 0.04);
   const head = B.head;
-  const headSkin = toon(skinC, { shade: skin.uniforms.uShade.value, band: -0.55 });
+  const headSkin = toon(skinC, { shade: skin.uniforms.uShade.value, band: -0.8 });
   const hm = inked(headGeo(R, spec.face?.chin ?? 1), headSkin, 2.2); hm.position.copy(C); head.add(hm);
   for (const s of [-1, 1]) { const e = new THREE.SphereGeometry(1, 12, 10); e.scale(R * 0.12, R * 0.22, R * 0.09);
     const em = inked(e, headSkin, 1.6); em.position.copy(C).add(V3(s * R * 0.9, -R * 0.08, -R * 0.08)); em.rotation.y = s * 0.5; head.add(em); }
   const faceGeo = headGeo(R * 1.004, spec.face?.chin ?? 1, 48, 40, Math.PI / 2 - PHI_SPAN / 2, PHI_SPAN, TH0, TH_SPAN);
-  const faceTex = {}; const faceMat = toon('#ffffff', { map: null, transparent: true, band: -0.55, polygonOffset: true, depthWrite: false });
+  const faceTex = {}; const faceMat = toon('#ffffff', { map: null, transparent: true, band: -0.8, polygonOffset: true, depthWrite: false });
   const face = new THREE.Mesh(faceGeo, faceMat); face.position.copy(C); face.renderOrder = 2; head.add(face);
   const setExpression = name => { if (!faceTex[name]) faceTex[name] = drawFace(spec, name); faceMat.uniforms.uMap.value = faceTex[name]; faceMat.uniforms.uHasMap.value = 1; };
   setExpression(spec.face?.expression || 'neutral');
 
-  const ch = { ...rig, spec, headC: C, headR: R, setExpression };
+  const ch = { ...rig, spec, headC: C, headR: R, setExpression, setFist: body.setFist };
   buildHair(spec, head, C, R);
   const tails = buildAccessories(spec, ch);
   rig.root.traverse(o => { o.frustumCulled = false; });

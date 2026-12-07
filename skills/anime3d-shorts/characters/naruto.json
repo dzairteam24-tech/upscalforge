@@ -1,20 +1,61 @@
 {
   "name": "Naruto",
   "note": "Fan-art version for personal experiments, built from simple shapes (no official model or art).",
-  "body": { "height": 1.66, "build": "athletic", "headScale": 1.12, "skin": "#f6d2b0" },
-  "face": {
-    "eyes": "round", "eyeColor": "#2f8cff", "lashColor": "#2a1a12", "browColor": "#c98a1c",
-    "marks": [{ "type": "whiskers", "color": "#5a3a2a" }], "expression": "determined", "fangs": false
+  "body": {
+    "height": 1.66,
+    "build": "athletic",
+    "headScale": 1.12,
+    "skin": "#f6d2b0"
   },
-  "hair": { "style": "spiky", "color": "#ffcf3a", "highlight": "#fff4b8", "volume": 1.08, "length": 1.05, "seed": 11 },
+  "face": {
+    "eyes": "round",
+    "eyeColor": "#2f8cff",
+    "lashColor": "#2a1a12",
+    "browColor": "#c98a1c",
+    "marks": [
+      {
+        "type": "whiskers",
+        "color": "#5a3a2a"
+      }
+    ],
+    "expression": "determined",
+    "fangs": false
+  },
+  "hair": {
+    "style": "spiky",
+    "color": "#ffcf3a",
+    "highlight": "#fff4b8",
+    "volume": 1.08,
+    "length": 1.05,
+    "seed": 11
+  },
   "outfit": {
-    "top": { "color": "#ff7a1a", "accent": "#20232c", "accentFrom": 0.62, "accentSleeves": true, "sleeves": "long", "collar": "high", "collarColor": "#ff7a1a", "zip": "#e9e4dc", "cuffs": "#20232c" },
-    "bottom": { "color": "#ff7a1a", "type": "baggy", "wrap": "#f2efe8" },
-    "shoes": "#2b4fa3", "sole": "#20232c"
+    "top": {
+      "color": "#ff7a1a",
+      "accent": "#20232c",
+      "accentFrom": 0.62,
+      "accentSleeves": true,
+      "sleeves": "long",
+      "collar": "high",
+      "collarColor": "#ff7a1a",
+      "zip": "#e9e4dc",
+      "cuffs": "#20232c"
+    },
+    "bottom": {
+      "color": "#ff7a1a",
+      "type": "baggy",
+      "wrap": "#f2efe8"
+    },
+    "shoes": "#2b4fa3",
+    "sole": "#20232c"
   },
   "accessories": [
-    { "type": "headband", "color": "#1f3f8a", "plate": true, "symbol": "swirl" },
-    { "type": "pouch", "color": "#e9e2d2" }
+    {
+      "type": "headband",
+      "color": "#1f3f8a",
+      "plate": true,
+      "symbol": "swirl"
+    }
   ],
   "aura": "#ff8a1a"
 }

@@ -19,17 +19,36 @@ export const SHARED = {
   uOutline: { value: 1 }, // global outline width multiplier
 };
 
-const VERT = /* glsl */`
-  varying vec3 vN; varying vec3 vWN; varying vec3 vView; varying vec2 vUv; varying float vDepth;
-  void main() {
-    vUv = uv;
-    vec4 wp = modelMatrix * vec4(position, 1.0);
-    vWN = normalize(mat3(modelMatrix) * normal);
-    vN = normalize(normalMatrix * normal);
+const SKIN_HEAD = /* glsl */`
+  #include <common>
+  #include <skinning_pars_vertex>`;
+const SKIN_BEGIN = /* glsl */`
+    #include <skinbase_vertex>
+    #include <begin_vertex>
+    #include <beginnormal_vertex>
+    #include <skinnormal_vertex>
+    #include <skinning_vertex>`;
+const VERT_BODY = /* glsl */`
+    vec4 wp = modelMatrix * vec4(transformed, 1.0);
+    vWN = normalize(mat3(modelMatrix) * objectNormal);
+    vN = normalize(normalMatrix * objectNormal);
     vec4 mv = viewMatrix * wp;
     vView = normalize(-mv.xyz); vDepth = -mv.z;
-    gl_Position = projectionMatrix * mv;
+    gl_Position = projectionMatrix * mv;`;
+const VERT = SKIN_HEAD + `
+  varying vec3 vN; varying vec3 vWN; varying vec3 vView; varying vec2 vUv; varying float vDepth;
+  void main() {
+    vUv = uv;` + SKIN_BEGIN + VERT_BODY + `
   }`;
+/** Vertex shader for the skinned body: passes the garment fields on. */
+export const SKIN_VERT_BODY = SKIN_HEAD + `
+  attribute vec4 aR1; attribute vec4 aR2; attribute vec4 aR3;
+  varying vec3 vN; varying vec3 vWN; varying vec3 vView; varying float vDepth;
+  varying vec4 vR1; varying vec4 vR2; varying vec4 vR3;
+  void main() {
+    vR1 = aR1; vR2 = aR2; vR3 = aR3;` + SKIN_BEGIN + VERT_BODY + `
+  }`;
+export const SKIN_VERT_HEAD = SKIN_HEAD;
 
 const FRAG = /* glsl */`
   uniform vec3 uColor, uShade, uDeep, uLight, uLightCol, uAmbient, uRimCol, uFogCol, uRing;
@@ -91,11 +110,11 @@ export function toon(color, opts = {}) {
   return m;
 }
 
-const OUT_VERT = /* glsl */`
+const OUT_VERT = SKIN_HEAD + `
   uniform float uW, uOutline;
-  void main() {
-    vec4 mv = modelViewMatrix * vec4(position, 1.0);
-    vec3 n = normalize(normalMatrix * normal);
+  void main() {` + SKIN_BEGIN + `
+    vec4 mv = modelViewMatrix * vec4(transformed, 1.0);
+    vec3 n = normalize(normalMatrix * objectNormal);
     // push along the view-space normal, scaled by depth so the line is about uW pixels wide at any distance
     float k = uW * uOutline * clamp(-mv.z, 0.4, 60.0) * 0.0011;
     mv.xyz += n * k;

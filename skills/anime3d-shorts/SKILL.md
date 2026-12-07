@@ -5,7 +5,7 @@ description: Makes vertical anime-style 3D Shorts entirely in code on a CPU-only
 
 # Anime 3D Shorts in code
 
-Output: 1080x1920 MP4 (30 or 60 fps). three.js draws toon characters. A 2D canvas layer adds the sky, effects and captions. Headless Chromium renders the frames and ffmpeg encodes them.
+Output: 1080x1920 MP4 (30 or 60 fps). three.js draws toon characters with one smooth skinned body each (sculpted from soft shapes, meshed with marching cubes). Clothes are drawn on the body with crisp hems and ink seams. A 2D canvas layer adds the sky, effects and captions. Headless Chromium renders the frames and ffmpeg encodes them.
 - No downloaded models, no GPU, no Blender. The bodies, faces, hair and motion are all built in code.
 - About 70 s of render time for a 13 s Short.
 
@@ -63,7 +63,8 @@ Every field is optional. Colours are `"#rrggbb"`.
 {
   "name": "Naruto", "note": "fan art ...",
   "body":  { "height": 1.66, "build": "slim|athletic|muscular|heavy|child", "headScale": 1.12,
-             "female": false, "skin": "#f6d2b0", "shoulders": 1, "hips": 1, "muscles": 0.07 },
+             "female": false, "skin": "#f6d2b0", "skinShade": null, "shoulders": 1, "hips": 1, "muscles": 0.85,
+             "bust": true, "fist": 0.45, "resolution": 150 },
   "face":  { "eyes": "round|sharp|cute|narrow", "eyeColor": "#2f8cff", "eyeSize": 1.18, "eyeSpacing": 1,
              "eyeHeight": 0, "irisSize": 1, "pupil": 1, "glow": false, "lashColor": "#2a1a12", "lashFlick": 26,
              "browColor": "#c98a1c", "browThick": 1, "mouthWidth": 1, "fangs": false, "blush": false, "chin": 1,
@@ -73,10 +74,10 @@ Every field is optional. Colours are `"#rrggbb"`.
              "volume": 1, "length": 1, "hairline": 0.34, "seed": 11, "groups": [ /* custom strands, see below */ ] },
   "outfit": {
     "top":    { "color": "#ff7a1a", "accent": "#20232c", "accentFrom": 0.62, "accentSleeves": true,
-                "sleeves": "long|short|none", "sleeveColor": null, "collar": "high|popped|none", "collarColor": null,
-                "zip": "#e9e4dc", "cuffs": "#20232c" },
-    "bottom": { "color": "#ff7a1a", "type": "pants|baggy|wide|shorts", "wrap": "#f2efe8" },
-    "shoes": "#2b4fa3", "sole": "#20232c", "gloves": null
+                "sleeves": "long|three-quarter|short|none", "sleeveLength": 0.5, "collar": "high|popped|turtle|none", "collarColor": null,
+                "zip": "#e9e4dc", "cuffs": "#20232c", "tucked": true, "hem": 0 },
+    "bottom": { "color": "#ff7a1a", "type": "pants|baggy|wide|shorts|capri", "length": 0.82, "wrap": "#f2efe8", "belt": "#1c2448" },
+    "shoes": "#2b4fa3", "sole": "#20232c", "socks": null, "boots": false, "gloves": null, "gloveLength": 0.07
   },
   "accessories": [
     { "type": "headband", "color": "#1f3f8a", "plate": true, "symbol": "swirl|wave|cross|none|<text>", "tails": true },
@@ -84,7 +85,7 @@ Every field is optional. Colours are `"#rrggbb"`.
     { "type": "glasses", "color": "#111", "dark": true, "y": 0.04 },
     { "type": "scarf", "color": "#c8161f", "length": 1 },
     { "type": "weapon", "kind": "sword|staff", "color": "#2a1a14", "accent": "#b08a2e", "blade": "#d9e1ea" },
-    { "type": "belt", "color": "#1c2448" }, { "type": "pouch", "color": "#e9e2d2" },
+    { "type": "belt", "color": "#1c2448" }, { "type": "pouch", "color": "#e9e2d2" },   // a belt is drawn on the body
     { "type": "ears", "color": "#f0a040" }, { "type": "horns", "color": "#eee" }
   ],
   "aura": "#ff8a1a"
@@ -97,6 +98,13 @@ Every field is optional. Colours are `"#rrggbb"`.
   - `az`/`el` are in degrees on the head (az 0 is the front; + is the character's left). `len` and `rad` are in head radii.
   - `fringe: true` lays strands over the forehead. `mirror: true` copies them to the other side.
   - Start from a preset in `src/character.js` (`HAIR`).
+
+### What makes a design read well (check every new character)
+- **Silhouette first:** at the `full` shot the outline alone should say who it is (hair shape, collar, scarf, weapon). Exaggerate one or two signature shapes.
+- **Shonen male:** a V torso (`build: athletic` or `muscular`, `shoulders` 1 to 1.1), long legs; the defaults do this. **Female:** `female: true` (narrower shoulders and waist, wider hips); `eyes: cute`, `blush: true`.
+- **Two or three main colours,** plus one accent (`accent`, `cuffs`, `wrap`, `belt`). Dark shoes and a light sole read best.
+- **Face close-up:** the eyes sit just below the fringe, and the fringe casts the hair shadow on the forehead (on by default; `face.hairShadow: false` turns it off).
+- If a limb looks lumpy, lower `muscles`. If the body looks too thin, raise `shoulders` or pick a heavier `build`.
 
 ## 3. Episode (`episodes/<name>.json`)
 
@@ -178,7 +186,7 @@ Every field is optional. Colours are `"#rrggbb"`.
 | File | What it holds |
 |---|---|
 | `toon.js` | Cel shader (hue-shifted shadow bands, light-side rim, hair angel ring, fog) and the constant-width ink outline |
-| `body.js` | Bone tree and the body's smooth parts, with anime proportions |
+| `body.js` | Bone tree; the body as one skinned mesh from a soft-shape field (pelvis, ribcage, pecs, lats, deltoids, biceps, calves); skin weights; garment fields and the garment shader; hands with fingers; shoes |
 | `character.js` | Spec to character: face canvas per expression, hair strands, outfit, accessories |
 | `motion.js` | Key poses (joint angles), clips, the action timeline |
 | `world.js` | Looks (light, sky and fog colours), ground, props, dust, aura |

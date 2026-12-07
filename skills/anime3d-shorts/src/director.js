@@ -9,6 +9,7 @@ import { buildWorld, makeAura } from './world.js';
 import * as O from './overlay.js';
 
 const CONTACT = { punch: 0.24, kick: 0.22, land: 0, hit: 0, fall: 0 };
+const FIST = new Set(['punch', 'kick', 'stance', 'land', 'charge', 'hero', 'hit', 'run', 'jump', 'air']);
 const CONTACT_JOINT = { punch: 'fist.R', kick: 'foot.R', land: 'hips' };
 
 export function makeDirector(ep, specs, renderer, out) {
@@ -61,6 +62,7 @@ export function makeDirector(ep, specs, renderer, out) {
     const anchors = {}; for (const j of ['eyes', 'head', 'headTop', 'chest', 'hips', 'fist.R', 'fist.L', 'foot.L', 'foot.R', 'hand.R']) anchors[j] = c.ch.joint(j);
     applyPose(c.ch, stq.pose); c.holder.updateMatrixWorld(true);      // stepped pose: what we draw
     c.ch.speed = st.speed; c.ch.update(s);
+    c.ch.setFist(FIST.has(stq.seg.do) ? 0.95 : 0.45);
     tmpPose.set(c.id, { st, anchors });
     return { st, anchors };
   }
