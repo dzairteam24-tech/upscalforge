@@ -1,0 +1,14 @@
+{
+  "name": "Yuki",
+  "note": "Original rival: long silver hair, violet eyes, navy coat with high collar.",
+  "body": { "height": 1.68, "build": "slim", "female": true, "headScale": 1.06, "skin": "#f7dcc8" },
+  "face": { "eyes": "cute", "eyeColor": "#8a4fe0", "lashColor": "#2a1830", "blush": true, "marks": [{ "type": "forehead-mark", "color": "#8a4fe0" }], "expression": "smirk" },
+  "hair": { "style": "long", "color": "#e6ecf6", "highlight": "#ffffff", "length": 1.0, "seed": 21 },
+  "outfit": {
+    "top": { "color": "#1d2a52", "accent": "#e6ecf6", "accentFrom": 0.8, "sleeves": "long", "collar": "popped", "collarColor": "#1d2a52", "cuffs": "#e6ecf6" },
+    "bottom": { "color": "#141a30", "type": "pants" },
+    "shoes": "#e6ecf6", "gloves": "#141a30"
+  },
+  "accessories": [ { "type": "belt", "color": "#c9a24a" } ],
+  "aura": "#9a6bff"
+}

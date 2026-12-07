@@ -1,0 +1,13 @@
+{
+  "name": "anime3d-shorts",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "render": "node render.mjs",
+    "stills": "node render.mjs --stills"
+  },
+  "dependencies": {
+    "@fontsource/cairo": "^5.2.5",
+    "three": "~0.180.0"
+  }
+}

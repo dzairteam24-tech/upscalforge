@@ -1,0 +1,18 @@
+{
+  "name": "Kaito",
+  "note": "Original hero: dark messy hair, red scarf, black shirt, wide light trousers, a sword on the back.",
+  "body": { "height": 1.78, "build": "muscular", "headScale": 1.0, "skin": "#efc6a4" },
+  "face": { "eyes": "sharp", "eyeColor": "#d83a2a", "lashColor": "#140e10", "marks": ["scar-eye"], "expression": "calm" },
+  "hair": { "style": "messy", "color": "#23202a", "highlight": "#6a6a88", "seed": 3 },
+  "outfit": {
+    "top": { "color": "#1b1b22", "sleeves": "short" },
+    "bottom": { "color": "#cfcfd2", "type": "wide" },
+    "shoes": "#141418", "sole": "#141418"
+  },
+  "accessories": [
+    { "type": "scarf", "color": "#c8161f", "length": 1.2 },
+    { "type": "belt", "color": "#1c2448" },
+    { "type": "weapon", "kind": "sword", "color": "#2a1a14", "accent": "#b08a2e" }
+  ],
+  "aura": "#ff3b3b"
+}

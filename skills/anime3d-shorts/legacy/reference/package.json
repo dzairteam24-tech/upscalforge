@@ -1,0 +1,1 @@
+{"name":"char3d","private":true,"dependencies":{"@pixiv/three-vrm":"^3.6.1","three":"^0.180.0"}}

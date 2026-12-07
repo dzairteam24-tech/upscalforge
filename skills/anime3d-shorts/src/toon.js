@@ -1,0 +1,131 @@
+// Anime cel shading and ink outlines.
+// - toon(): hard light bands with a hue-shifted shadow colour (not grey), a light-side rim, optional
+//   "angel ring" band for hair, and depth fog toward the sky colour.
+// - inked(): inverted hull outline whose width stays about constant on screen.
+import * as THREE from 'three';
+import { col, shadeOf } from './util.js';
+
+/** Uniforms every toon material shares: change them once per shot (light, rim, fog). */
+export const SHARED = {
+  uLight: { value: new THREE.Vector3(0.6, 0.75, 0.45).normalize() },
+  uLightCol: { value: new THREE.Color(1, 0.97, 0.92) },
+  uAmbient: { value: new THREE.Color(0.0, 0.0, 0.0) },
+  uRimCol: { value: new THREE.Color(1.0, 0.85, 0.7) },
+  uRim: { value: 0.55 },
+  uFogCol: { value: new THREE.Color('#c9d6ef') },
+  uFogNear: { value: 30 },
+  uFogFar: { value: 160 },
+  uInk: { value: new THREE.Color('#17121a') },
+  uOutline: { value: 1 }, // global outline width multiplier
+};
+
+const VERT = /* glsl */`
+  varying vec3 vN; varying vec3 vWN; varying vec3 vView; varying vec2 vUv; varying float vDepth;
+  void main() {
+    vUv = uv;
+    vec4 wp = modelMatrix * vec4(position, 1.0);
+    vWN = normalize(mat3(modelMatrix) * normal);
+    vN = normalize(normalMatrix * normal);
+    vec4 mv = viewMatrix * wp;
+    vView = normalize(-mv.xyz); vDepth = -mv.z;
+    gl_Position = projectionMatrix * mv;
+  }`;
+
+const FRAG = /* glsl */`
+  uniform vec3 uColor, uShade, uDeep, uLight, uLightCol, uAmbient, uRimCol, uFogCol, uRing;
+  uniform float uRim, uFogNear, uFogFar, uRingOn, uUnlit, uBand, uOpacity;
+  uniform sampler2D uMap; uniform float uHasMap;
+  varying vec3 vN; varying vec3 vWN; varying vec3 vView; varying vec2 vUv; varying float vDepth;
+  void main() {
+    vec3 n = normalize(vWN);
+    float d = dot(n, normalize(uLight));
+    float aa = max(fwidth(d), 0.002) * 1.2;
+    float lit = smoothstep(uBand - aa, uBand + aa, d);          // lit / shade edge
+    float deep = smoothstep(-0.55 - aa, -0.55 + aa, d);          // shade / deep shade edge
+    vec4 base = vec4(uColor, uOpacity);
+    if (uHasMap > 0.5) { vec4 t = texture2D(uMap, vUv); base.rgb *= t.rgb; base.a *= t.a; }
+    vec3 shade = mix(uDeep, uShade, deep) * (base.rgb / max(uColor, vec3(0.001)));
+    vec3 c = mix(shade, base.rgb * uLightCol, lit);
+    if (uUnlit > 0.5) c = base.rgb;
+    c += uAmbient * base.rgb;
+    // rim light, only on the side that faces the light, as anime key light spills round the edge
+    vec3 vn = normalize(vN);
+    float fres = 1.0 - max(dot(vn, normalize(vView)), 0.0);
+    float rim = smoothstep(0.62, 0.68, fres) * smoothstep(-0.1, 0.35, d) * uRim;
+    c = mix(c, uRimCol * max(base.rgb, vec3(0.35)) * 1.6, clamp(rim, 0.0, 1.0) * 0.8);
+    // angel ring: a bright band on hair where the view-space normal points slightly up
+    if (uRingOn > 0.5) { float r = smoothstep(0.32, 0.38, vn.y) * (1.0 - smoothstep(0.52, 0.58, vn.y)) * step(0.0, d + 0.3);
+      c = mix(c, uRing, r * 0.85); }
+    float fog = smoothstep(uFogNear, uFogFar, vDepth);
+    c = mix(c, uFogCol, fog);
+    gl_FragColor = vec4(c, base.a);
+    #include <colorspace_fragment>
+  }`;
+
+/**
+ * A toon material.
+ * opts: shade (colour), deep (colour), ring (hair highlight colour), unlit, band (light edge, -1..1),
+ *       map (texture with alpha), transparent, side, opacity
+ */
+export function toon(color, opts = {}) {
+  const c = col(color);
+  const m = new THREE.ShaderMaterial({
+    uniforms: {
+      ...SHARED,
+      uColor: { value: c },
+      uShade: { value: opts.shade ? col(opts.shade) : shadeOf(c, 1) },
+      uDeep: { value: opts.deep ? col(opts.deep) : shadeOf(c, 1.7) },
+      uRing: { value: opts.ring ? col(opts.ring) : c.clone().lerp(new THREE.Color(1, 1, 1), 0.55) },
+      uRingOn: { value: opts.ring ? 1 : 0 },
+      uUnlit: { value: opts.unlit ? 1 : 0 },
+      uBand: { value: opts.band ?? 0.08 },
+      uMap: { value: opts.map || null },
+      uHasMap: { value: opts.map ? 1 : 0 },
+      uOpacity: { value: opts.opacity ?? 1 },
+    },
+    vertexShader: VERT, fragmentShader: FRAG,
+    transparent: !!opts.transparent, side: opts.side ?? THREE.FrontSide,
+    depthWrite: opts.depthWrite ?? true,
+  });
+  if (opts.polygonOffset) { m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -2; }
+  return m;
+}
+
+const OUT_VERT = /* glsl */`
+  uniform float uW, uOutline;
+  void main() {
+    vec4 mv = modelViewMatrix * vec4(position, 1.0);
+    vec3 n = normalize(normalMatrix * normal);
+    // push along the view-space normal, scaled by depth so the line is about uW pixels wide at any distance
+    float k = uW * uOutline * clamp(-mv.z, 0.4, 60.0) * 0.0011;
+    mv.xyz += n * k;
+    gl_Position = projectionMatrix * mv;
+  }`;
+const OUT_FRAG = /* glsl */`
+  uniform vec3 uInk;
+  void main() {
+    gl_FragColor = vec4(uInk, 1.0);
+    #include <colorspace_fragment>
+  }`;
+
+const outlineCache = new Map();
+export function outlineMat(width = 1) {
+  if (!outlineCache.has(width)) outlineCache.set(width, new THREE.ShaderMaterial({
+    uniforms: { uInk: SHARED.uInk, uOutline: SHARED.uOutline, uW: { value: width } },
+    vertexShader: OUT_VERT, fragmentShader: OUT_FRAG, side: THREE.BackSide,
+  }));
+  return outlineCache.get(width);
+}
+
+/**
+ * A mesh with an ink outline. width is in rough pixels at 1080p (1 = fine line, 3 = bold).
+ * Returns a Group; group.userData.mesh is the coloured mesh.
+ */
+export function inked(geo, mat, width = 2.2) {
+  const g = new THREE.Group();
+  const m = new THREE.Mesh(geo, mat);
+  g.add(m);
+  if (width > 0) { const o = new THREE.Mesh(geo, outlineMat(width)); o.renderOrder = -1; g.add(o); }
+  g.userData.mesh = m;
+  return g;
+}

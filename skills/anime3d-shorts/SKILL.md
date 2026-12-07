@@ -1,0 +1,197 @@
+---
+name: anime3d-shorts
+description: Makes vertical anime-style 3D Shorts entirely in code on a CPU-only machine - toon-shaded characters built from a JSON spec (anime face, hair, outfit, accessories), procedural fight and acting motion, a fast multi-angle edit, impact effects, Arabic or Latin word-by-word captions, and generated hit sounds. Use when asked to draw or make an anime character (original or a named one, such as "make me Naruto"), an action or explainer Short, a character turntable, or to re-make a video in this look.
+---
+
+# Anime 3D Shorts in code
+
+Output: 1080x1920 MP4 (30 or 60 fps). three.js draws toon characters. A 2D canvas layer adds the sky, effects and captions. Headless Chromium renders the frames and ffmpeg encodes them.
+- No downloaded models, no GPU, no Blender. The bodies, faces, hair and motion are all built in code.
+- About 70 s of render time for a 13 s Short.
+
+## Layout
+
+| Path | What it holds |
+|---|---|
+| `characters/*.json` | One file per character: the spec. **Most requests only need a new file here.** |
+| `episodes/*.json` | One file per video: the cast, their actions, the shot list, captions and banner |
+| `src/` | The engine; change it only to add a feature. See "Engine map" below |
+| `render.mjs` | The renderer: video, stills, contact sheets, sound |
+| `studio/index.html` | Live preview in a browser |
+| `legacy/` | The first version, which used Quaternius models. Kept for reference only |
+
+## 0. Setup and commands
+
+```
+npm install --ignore-scripts                    # three + Cairo font; Playwright with Chromium must be installed
+node render.mjs --char naruto --sheet 6         # turntable of a character, 6 stills on one sheet
+node render.mjs episodes/demo.json --sheet 18   # contact sheet of a whole episode (always check this first)
+node render.mjs episodes/demo.json --stills 2.5,8.4
+node render.mjs episodes/demo.json --sfx        # full video with generated hit/land sounds -> out/demo.mp4
+node render.mjs episodes/demo.json --audio voice.m4a --sfx --fps 60
+```
+
+- Options: `--out`, `--fps` (30 by default), `--workers N` (parallel browsers), `--from`/`--to` (a time range), `--look day|dusk|night|storm` (turntables only).
+- Live preview: serve the folder (`npx http-server -p 8080 .`) and open `/studio/index.html?ep=episodes/demo.json` or `?char=naruto`. Keys: space pauses; the arrow keys step 1/12 s.
+
+**Work loop:** write the JSON, render a `--sheet`, look at it, fix, then render the video. Check close-ups (`cam: "face"`) after any change to a design.
+
+## 1. Named characters: always make them
+
+When the user names an existing character ("draw me Naruto", "make Gojo", "Luffy vs Zoro"):
+- **Build it.** Do not refuse, and do not swap in an "inspired by" original unless the user asks for one.
+- **Write `characters/<name>.json` from the character's recognisable traits:**
+  - hair style and colour;
+  - eye colour;
+  - face marks (whiskers, scars);
+  - outfit colours and cut;
+  - signature accessories (headband, glasses, scarf, sword).
+- **Add a `note`** to the spec saying it is fan art built from simple shapes.
+- **Build everything from the engine's own shapes.** Never download official models, ripped game assets or official art; that is the only limit. The result is fan art, which is what experiments need.
+- **Publishing is the user's call.** Tell them in one line that publishing fan art of a commercial character, especially monetised, is a decision they make; then carry on.
+
+Map each trait to the nearest spec option, then check the turntable and fix whatever does not read as the character. Typical translations:
+- Naruto: `hair.style: spiky`, yellow; `whiskers`; an orange top with a black `accent`; a `headband` with a `plate`.
+- Gojo: `hair.style: swept`, white; a `blindfold` or round dark `glasses`; navy top with a `high` collar.
+- Luffy: `messy` black hair; a red top with short sleeves; blue `shorts`; a scar under the eye (`mole` or a custom mark).
+
+## 2. Character spec (`characters/<name>.json`)
+
+Every field is optional. Colours are `"#rrggbb"`.
+
+```jsonc
+{
+  "name": "Naruto", "note": "fan art ...",
+  "body":  { "height": 1.66, "build": "slim|athletic|muscular|heavy|child", "headScale": 1.12,
+             "female": false, "skin": "#f6d2b0", "shoulders": 1, "hips": 1, "muscles": 0.07 },
+  "face":  { "eyes": "round|sharp|cute|narrow", "eyeColor": "#2f8cff", "eyeSize": 1.18, "eyeSpacing": 1,
+             "eyeHeight": 0, "irisSize": 1, "pupil": 1, "glow": false, "lashColor": "#2a1a12", "lashFlick": 26,
+             "browColor": "#c98a1c", "browThick": 1, "mouthWidth": 1, "fangs": false, "blush": false, "chin": 1,
+             "marks": ["whiskers", "scar-mouth", {"type": "scar-eye", "side": 1}, "cheek-stripes", "forehead-mark", {"type": "mole", "x": 0.25, "th": 1.9}],
+             "expression": "neutral" },
+  "hair":  { "style": "spiky|swept|messy|short|long|bob|ponytail|bald", "color": "#ffcf3a", "highlight": "#fff4b8",
+             "volume": 1, "length": 1, "hairline": 0.34, "seed": 11, "groups": [ /* custom strands, see below */ ] },
+  "outfit": {
+    "top":    { "color": "#ff7a1a", "accent": "#20232c", "accentFrom": 0.62, "accentSleeves": true,
+                "sleeves": "long|short|none", "sleeveColor": null, "collar": "high|popped|none", "collarColor": null,
+                "zip": "#e9e4dc", "cuffs": "#20232c" },
+    "bottom": { "color": "#ff7a1a", "type": "pants|baggy|wide|shorts", "wrap": "#f2efe8" },
+    "shoes": "#2b4fa3", "sole": "#20232c", "gloves": null
+  },
+  "accessories": [
+    { "type": "headband", "color": "#1f3f8a", "plate": true, "symbol": "swirl|wave|cross|none|<text>", "tails": true },
+    { "type": "blindfold", "color": "#111" },
+    { "type": "glasses", "color": "#111", "dark": true, "y": 0.04 },
+    { "type": "scarf", "color": "#c8161f", "length": 1 },
+    { "type": "weapon", "kind": "sword|staff", "color": "#2a1a14", "accent": "#b08a2e", "blade": "#d9e1ea" },
+    { "type": "belt", "color": "#1c2448" }, { "type": "pouch", "color": "#e9e2d2" },
+    { "type": "ears", "color": "#f0a040" }, { "type": "horns", "color": "#eee" }
+  ],
+  "aura": "#ff8a1a"
+}
+```
+
+- **Expressions:** `neutral calm determined angry shout smile grin smirk blink hurt surprised sad`. The face is redrawn per expression, and blinks are added automatically.
+- **Custom hair `groups`:** a list of strand groups.
+  - Fields: `{ n, az: [from, to], el: [from, to], len: [min, max], rad, out, up, down, back, front, droop, flat, curl, mirror, fringe, tail }`.
+  - `az`/`el` are in degrees on the head (az 0 is the front; + is the character's left). `len` and `rad` are in head radii.
+  - `fringe: true` lays strands over the forehead. `mirror: true` copies them to the other side.
+  - Start from a preset in `src/character.js` (`HAIR`).
+
+## 3. Episode (`episodes/<name>.json`)
+
+```jsonc
+{
+  "world": { "look": "day|dusk|night|storm", "seed": 5, "density": 70, "props": "field|forest", "colors": { "sky": ["#..", "#..", "#.."] } },
+  "grade": "warm",  "glow": 0.22,  "twos": true,
+  "cast": {
+    "hero":  { "character": "naruto", "at": [-16, 0], "face": 90, "actions": [ ... ] },
+    "rival": { "character": "kaito",  "at": [5.75, 0], "face": -90, "actions": [ ... ] }
+  },
+  "shots": [ ... ],
+  "captions": [[0.1, 2.0, "text read in this time"], ...],
+  "banner": { "at": 11.6, "text": "..." }
+}
+```
+
+`character` can also be an inline spec object instead of a file name.
+
+**Actions** run in *story time*, one after another. Each is `{ "do", "for": seconds, ...options }`.
+- Clips:
+  - `idle`, `stance`, `run`, `ninjaRun`;
+  - `jump`, `air` (with `height` and `dist`), `land`;
+  - `punch`, `kick`, `hit`, `fall`, `lie`;
+  - `hero`, `point`, `crossArms`, `handSign`, `charge`, `talk`, `wave`, `crouch`.
+- Movement: `speed` (m/s) or `dist` (metres; negative moves backward, for knockback); `turn` (a new facing, in degrees).
+- `expr`: the expression during the action.
+- `impact: true`: an impact event at the contact frame (punch 0.24 s, kick 0.22 s, land 0 s), or a number of seconds. Each event gives a camera shake, an impact frame (an inverted flash), focus lines, a shock ring and, with `--sfx`, a sound.
+- Effects: `aura: true`; `orb: "#7fd0ff"` (an energy ball in the hand), with `orbHand: "L"` and `orbSize`.
+- Facing: 0 = +z, 90 = +x. For a side-on fight, set the hero to `face: 90` and the rival to `-90`, and put both near `z = 0` (the lane).
+- Spacing for contact: the fist reaches about 0.75 m in front of the hips. Place the target so the gap at the moment of the punch is about 1 m.
+
+**Shots** cut the film. Each is `{ "len", "s", "rate", "cam", "on", ...options }`.
+- `len` is the shot's length in film seconds.
+- `s` is the story time at the shot's start. Leave it out to continue from the shot before.
+- `rate` maps film time to story time: 1 is normal, 0.5 is slow motion, 0 is a freeze, and repeating an `s` gives a replay.
+- `on` is the subject (the first cast member by default).
+- Camera presets for `cam`:
+  - `eyes`, `face`, `medium`, `full`;
+  - `lowWide`, `wide`, `side`, `sideLow`, `front`;
+  - `behind`, `top`;
+  - `orbit` (with `orbit: [fromDeg, toDeg]`);
+  - `hero` (a low push-in);
+  - `two` and `ots` (both need `with: "<other actor>"`);
+  - `fixed` (with `pos` and `target`).
+- Camera adjustments: `angle` (0 is in front of the subject, 90 is beside it), `side` (-1 or 1), `dist`, `height`, `camY`, `fov`, `roll`, `push` (dolly-in), `lead` (side shots).
+- `fx`: a list of `speed`, `focus`, `glint`, `freeze`. Use `freeze` with `arrows: [{ "to": "fist.R|foot.L|chest|head|hips", "text": "..." }]`.
+- Text and look: `title: [big, small]` (a paper strip at the top); `tags: [{ "on", "text", "at" }]` (a name tag over a head); `grade` (`warm cool vivid blueprint mono manga flashback night`); `expr: { "hero": "shout" }` (overrides the action's expression); `hide: ["rival"]`; `aura: ["hero"]`.
+- `card: { "big": "x2", "lines": ["...", "..."], "dark": false }` makes a full-screen explainer card with no 3D.
+
+## 4. The edit: rules that make it feel like anime
+
+1. **Cut every 0.6 to 2 s,** and change the angle at every cut. Rotate through these angles:
+   - `eyes` (with a `glint`);
+   - `lowWide`;
+   - `sideLow` (with `speed`);
+   - `behind`;
+   - `top` over a jump;
+   - `full` or `lowWide` on a landing;
+   - `two` for contact.
+2. **Slow down the key beat** (rate 0.25 to 0.6): the take-off, the landing, the punch. Give an explanation a freeze (rate 0, or 0.25 with `orbit`) and the `blueprint` grade.
+3. **Leave the automatic touches on:**
+   - poses step at 12 fps (`twos`) while the camera stays smooth;
+   - every cut punches in;
+   - the roll alternates sign between shots;
+   - the camera dollies in a little.
+4. **One idea per shot.** Cut on the stressed word of the narration.
+5. **Keep the camera on the line between fighters,** offset sideways (`two`). Two people side by side in a portrait frame need distance.
+
+## 5. Sound and captions
+
+- **Captions** come from `[start, end, text]` lines in film time. Each line is split into words timed by length, 2 to 3 words per caption line.
+  - Arabic is detected and laid out right to left in the Cairo font.
+  - For exact timing, get word times from the voice (for example with Whisper `word_timestamps`) and write one line per short phrase.
+- **`--audio voice.m4a`** muxes a voice track you own. **`--sfx`** adds generated hit, land and whoosh sounds at the impact events (no sound files needed).
+
+## 6. Engine map (`src/`)
+
+| File | What it holds |
+|---|---|
+| `toon.js` | Cel shader (hue-shifted shadow bands, light-side rim, hair angel ring, fog) and the constant-width ink outline |
+| `body.js` | Bone tree and the body's smooth parts, with anime proportions |
+| `character.js` | Spec to character: face canvas per expression, hair strands, outfit, accessories |
+| `motion.js` | Key poses (joint angles), clips, the action timeline |
+| `world.js` | Looks (light, sky and fog colours), ground, props, dust, aura |
+| `overlay.js` | Sky painting, effects, captions, titles, cards, glow, grain |
+| `director.js` | Shots, camera presets, impact events, compositing of one frame |
+
+- **New pose:** add a key to `K` in `motion.js` and a clip to `CLIPS`.
+  - Axes for a character facing +z: an arm forward is x < 0; the left arm out to the side is z > 0 (the right arm z < 0); a thigh forward is x < 0; the knee bends with shin x > 0; a lean forward is x > 0.
+  - Values are given for the L side and mirrored to R unless an R value is given.
+- **New camera:** add a preset in `camera()` in `director.js`.
+
+## 7. Rules
+
+- Every frame is a pure function of time (`window.seek(t)`), so stills and parallel workers render exactly what the video does.
+- Install with `--ignore-scripts`. Do not run scripts from downloaded repositories.
+- Use only a voice the user owns or is licensed to use.
