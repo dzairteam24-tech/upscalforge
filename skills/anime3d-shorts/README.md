@@ -6,7 +6,7 @@
 
 ```
 npm install --ignore-scripts
-node render.mjs --char naruto --sheet 6          # شوف الشخصية من كل الجهات
+node render.mjs --char ren --look day --sheet 6          # شوف الشخصية من كل الجهات
 node render.mjs episodes/demo.json --sheet 18    # صور من الحلقة كاملة
 node render.mjs episodes/demo.json --sfx         # الفيديو مع أصوات الضربات -> out/demo.mp4
 ```
@@ -21,7 +21,7 @@ node render.mjs episodes/demo.json --sfx         # الفيديو مع أصوا�
 
 | المجلد | شنو فيه |
 |---|---|
-| `characters/` | الشخصيات: `naruto` (فان آرت للتجارب)، `kaito` و `yuki` (أصليين) |
+| `characters/` | الشخصيات: `ren` و `aya` (على موديلات VRM احترافية)، `kaito` و `yuki` (إجرائيين)، كلهم أصليين |
 | `episodes/` | الحلقات: `demo` |
 | `src/` | المحرك |
 | `render.mjs` | الرندر |

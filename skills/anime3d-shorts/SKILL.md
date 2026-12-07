@@ -24,7 +24,7 @@ Output: 1080x1920 MP4 (30 or 60 fps). three.js draws toon characters with one sm
 
 ```
 npm install --ignore-scripts                    # three + Cairo font; Playwright with Chromium must be installed
-node render.mjs --char naruto --sheet 6         # turntable of a character, 6 stills on one sheet
+node render.mjs --char ren --look day --sheet 6         # turntable of a character, 6 stills on one sheet
 node render.mjs episodes/demo.json --sheet 18   # contact sheet of a whole episode (always check this first)
 node render.mjs episodes/demo.json --stills 2.5,8.4
 node render.mjs episodes/demo.json --sfx        # full video with generated hit/land sounds -> out/demo.mp4
@@ -32,28 +32,21 @@ node render.mjs episodes/demo.json --audio voice.m4a --sfx --fps 60
 ```
 
 - Options: `--out`, `--fps` (30 by default), `--workers N` (parallel browsers), `--from`/`--to` (a time range), `--look day|dusk|night|storm` (turntables only).
-- Live preview: serve the folder (`npx http-server -p 8080 .`) and open `/studio/index.html?ep=episodes/demo.json` or `?char=naruto`. Keys: space pauses; the arrow keys step 1/12 s.
+- Live preview: serve the folder (`npx http-server -p 8080 .`) and open `/studio/index.html?ep=episodes/demo.json` or `?char=ren`. Keys: space pauses; the arrow keys step 1/12 s.
 
 **Work loop:** write the JSON, render a `--sheet`, look at it, fix, then render the video. Check close-ups (`cam: "face"`) after any change to a design.
 
-## 1. Named characters: always make them
+## 1. Characters are original
 
-When the user names an existing character ("draw me Naruto", "make Gojo", "Luffy vs Zoro"):
-- **Build it.** Do not refuse, and do not swap in an "inspired by" original unless the user asks for one.
-- **Write `characters/<name>.json` from the character's recognisable traits:**
-  - hair style and colour;
-  - eye colour;
-  - face marks (whiskers, scars);
-  - outfit colours and cut;
-  - signature accessories (headband, glasses, scarf, sword).
-- **Add a `note`** to the spec saying it is fan art built from simple shapes.
-- **Build everything from the engine's own shapes.** Never download official models, ripped game assets or official art; that is the only limit. The result is fan art, which is what experiments need.
-- **Publishing is the user's call.** Tell them in one line that publishing fan art of a commercial character, especially monetised, is a decision they make; then carry on.
+The engine makes original characters only. When the user names an existing, copyrighted character
+("draw me <famous hero>"), do not rebuild that character's recognisable design (signature hair + marks + costume +
+symbols). Instead, in one short line, say you will make an original character, then build one that keeps the
+*energy* the user wants (the archetype: loud ninja rival, cool silver-haired swordsman, cheerful fighter) with its own
+name, its own colour scheme and its own silhouette. Change at least the name, the hair, the outfit colours and any
+emblem; never copy face marks, logos or symbols that identify the original.
 
-Map each trait to the nearest spec option, then check the turntable and fix whatever does not read as the character. Typical translations:
-- Naruto: `hair.style: spiky`, yellow; `whiskers`; an orange top with a black `accent`; a `headband` with a `plate`.
-- Gojo: `hair.style: swept`, white; a `blindfold` or round dark `glasses`; navy top with a `high` collar.
-- Luffy: `messy` black hair; a red top with short sleeves; blue `shorts`; a scar under the eye (`mole` or a custom mark).
+Best quality: put the character on a professional base model (`"model"` + `"vrm"`, section 2b). The procedural body
+(section 2) stays as a fallback when no model is available.
 
 ## 2. Character spec (`characters/<name>.json`)
 
@@ -61,7 +54,7 @@ Every field is optional. Colours are `"#rrggbb"`.
 
 ```jsonc
 {
-  "name": "Naruto", "note": "fan art ...",
+  "name": "Kaito", "note": "original hero",
   "body":  { "height": 1.66, "build": "slim|athletic|muscular|heavy|child", "headScale": 1.12,
              "female": false, "skin": "#f6d2b0", "skinShade": null, "shoulders": 1, "hips": 1, "muscles": 0.85,
              "bust": true, "fist": 0.45, "resolution": 150 },
@@ -106,6 +99,33 @@ Every field is optional. Colours are `"#rrggbb"`.
 - **Face close-up:** the eyes sit just below the fringe, and the fringe casts the hair shadow on the forehead (on by default; `face.hairShadow: false` turns it off).
 - If a limb looks lumpy, lower `muscles`. If the body looks too thin, raise `shoulders` or pick a heavier `build`.
 
+## 2b. Professional base models (VRM)
+
+A spec with `"model": "<file>"` loads `models/<file>.vrm` (a VRoid / VRM 1.0 or 0.x export) instead of building the
+procedural body. Run `node tools/fetch-models.mjs` once to download the sample models (VRoid Project's
+AvatarSample_B and pixiv's VRM1 sample: both allow modification and redistribution under the VRM 1.0 licence; the
+files stay out of git). Any VRM the user owns or has a licence for can go in `models/`; read its licence (the
+`meta` block) before publishing videos made with it.
+
+```jsonc
+{
+  "name": "Ren", "model": "AvatarSample_B",
+  "body": { "height": 1.62 },                 // optional: scale the model to this height
+  "vrm": {
+    "colors": { "hair": "#2b3550", "top": "#c8342f", "bottom": "#23262e", "shoes": "#1b1d22", "eyes": "#e0a030", "skin": null },
+    "outline": 0.0021,                          // ink width (fraction of screen height); 0 = none
+    "ink": "#1a1220", "rim": "#000000", "toony": true
+  },
+  "face": { "expression": "determined" }, "accessories": [], "aura": "#ff6a3a"
+}
+```
+- Colours: each part's texture is turned grey and tinted, so the model's drawn detail (strands, folds, seams) stays.
+  Part keys match material names (`hair`, `top`, `bottom`, `shoes`, `eyes`, `skin`, or any regex on a material name).
+- Every motion clip works: poses are retargeted onto the VRM rig; fists curl the finger bones; expressions map to the
+  VRM presets (happy, angry, sad, relaxed, surprised, aa, blink...); hair and skirts swing with the model's spring bones.
+- Accessories from section 2 attach to the head and chest bones; check them on a turntable (a procedural scarf
+  rarely fits a modelled collar).
+
 ## 3. Episode (`episodes/<name>.json`)
 
 ```jsonc
@@ -113,7 +133,7 @@ Every field is optional. Colours are `"#rrggbb"`.
   "world": { "look": "day|dusk|night|storm", "seed": 5, "density": 70, "props": "field|forest", "colors": { "sky": ["#..", "#..", "#.."] } },
   "grade": "warm",  "glow": 0.22,  "twos": true,
   "cast": {
-    "hero":  { "character": "naruto", "at": [-16, 0], "face": 90, "actions": [ ... ] },
+    "hero":  { "character": "ren", "at": [-16, 0], "face": 90, "actions": [ ... ] },
     "rival": { "character": "kaito",  "at": [5.75, 0], "face": -90, "actions": [ ... ] }
   },
   "shots": [ ... ],

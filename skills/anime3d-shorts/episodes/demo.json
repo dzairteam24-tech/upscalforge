@@ -5,7 +5,7 @@
   "glow": 0.22,
   "cast": {
     "hero": {
-      "character": "naruto",
+      "character": "ren",
       "at": [-16, 0], "face": 90,
       "actions": [
         { "do": "idle", "for": 0.9, "expr": "determined" },
@@ -18,7 +18,7 @@
       ]
     },
     "rival": {
-      "character": "kaito",
+      "character": "aya",
       "at": [5.75, 0], "face": -90,
       "actions": [
         { "do": "crossArms", "for": 4.4, "expr": "smirk" },

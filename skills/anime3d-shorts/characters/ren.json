@@ -1,0 +1,20 @@
+{
+  "name": "Ren",
+  "model": "AvatarSample_B",
+  "vrm": {
+    "colors": {
+      "hair": "#2b3550",
+      "top": "#c8342f",
+      "bottom": "#23262e",
+      "shoes": "#1b1d22",
+      "eyes": "#e0a030"
+    },
+    "outline": 0.0021,
+    "ink": "#1a1220"
+  },
+  "face": {
+    "expression": "determined"
+  },
+  "accessories": [],
+  "aura": "#ff6a3a"
+}

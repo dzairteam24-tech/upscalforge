@@ -122,6 +122,7 @@ export function blend(a, b, t) { return asPose(mix(a, b, t)); }
 /** Put a pose on a character's bones. */
 export function applyPose(ch, pose) {
   const q = quats(pose), B = ch.bones;
+  if (ch.applyPose) return ch.applyPose(pose, q); // VRM characters retarget onto their own rig
   for (const n in B) { const rest = B[n].userData.rest; B[n].quaternion.copy(rest); if (q[n]) B[n].quaternion.multiply(q[n]); }
   B.hips.position.y = ch.dims.legs + pose.hipY * ch.dims.h / 1.74;
   B.hips.position.z = (pose.hipZ || 0) * ch.dims.h / 1.74;

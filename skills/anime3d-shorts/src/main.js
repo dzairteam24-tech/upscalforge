@@ -1,11 +1,12 @@
 // Page entry. URL parameters:
 //   ?ep=episodes/demo.json      an episode
-//   ?char=naruto                a turntable of one character (characters/naruto.json), with its expressions
+//   ?char=ren                a turntable of one character (characters/ren.json), with its expressions
 //   &render                     no live playback; the renderer calls window.seek(t) frame by frame
 // Preview keys: space = pause, left/right = step 1/12 s, Home = start.
 import * as THREE from 'three';
 import { W, H } from './util.js';
 import { makeDirector } from './director.js';
+import { loadVRM } from './vrm.js';
 
 const q = new URLSearchParams(location.search);
 const loadJSON = async p => { const r = await fetch('/' + p.replace(/^\//, '')); if (!r.ok) throw new Error(`cannot load ${p} (${r.status})`); return r.json(); };
@@ -29,7 +30,11 @@ function turntable(name) {
     const f3 = new FontFace('Cairo', 'url(/node_modules/@fontsource/cairo/files/cairo-arabic-700-normal.woff2)', { weight: '700' }); await f3.load(); document.fonts.add(f3); } catch (e) { console.warn('font', e); }
   const ep = q.get('char') ? turntable(q.get('char')) : await loadJSON(q.get('ep') || 'episodes/demo.json');
   const specs = {};
-  for (const [id, a] of Object.entries(ep.cast || {})) specs[id] = typeof a.character === 'string' ? await loadJSON(`characters/${a.character}.json`) : a.character;
+  for (const [id, a] of Object.entries(ep.cast || {})) {
+    const sp = typeof a.character === 'string' ? await loadJSON(`characters/${a.character}.json`) : a.character;
+    specs[id] = { ...sp };
+    if (sp.model) specs[id]._vrm = await loadVRM(sp.model); // a professional base model (models/<name>.vrm)
+  }
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
   renderer.setPixelRatio(1); renderer.setSize(W, H, false); renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.setClearColor(0x000000, 0);
   const out = document.getElementById('c');

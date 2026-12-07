@@ -4,7 +4,7 @@
 //   node render.mjs episodes/demo.json                    full video -> out/demo.mp4
 //   node render.mjs episodes/demo.json --stills 0.5,3.2   stills -> out/demo_s_0.5.jpg ...
 //   node render.mjs episodes/demo.json --sheet 12         12 evenly spaced stills in one contact sheet
-//   node render.mjs --char naruto                         turntable of characters/naruto.json
+//   node render.mjs --char ren                         turntable of characters/ren.json
 // Options: --out file.mp4  --fps 30 (default 30; 60 for smoother camera)  --workers N (parallel browsers)
 //          --from 2 --to 5 (a time range)  --audio voice.m4a (mux a voice you own)  --sfx (auto hit/land sounds)
 import http from 'node:http';

@@ -272,7 +272,7 @@ function symbolTex(symbol, ink = '#2d3440') {
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 
-function buildAccessories(spec, ch) {
+export function buildAccessories(spec, ch) {
   const { bones: B, dims: d } = ch, head = B.head, C = ch.headC, R = ch.headR, tails = [];
   for (const a of spec.accessories || []) {
     const c = col(a.color || '#20242c');

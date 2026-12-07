@@ -1,0 +1,8 @@
+{
+  "name": "Aya",
+  "model": "VRM1_Sample",
+  "vrm": { "colors": { "hair": "#d9dff0", "top": "#3a3f8f", "bottom": "#2a2c40", "eyes": "#9a6ae0" }, "outline": 0.0019 },
+  "face": { "expression": "calm" },
+  "accessories": [],
+  "aura": "#8a7aff"
+}

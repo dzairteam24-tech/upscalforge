@@ -3,7 +3,8 @@
 // with s (start) and rate, which gives slow motion (rate < 1), freeze frames (rate 0) and replays.
 import * as THREE from 'three';
 import { W, H, V3, clamp, lerp, ease, easeOut, back, DEG, rnd } from './util.js';
-import { buildCharacter } from './character.js';
+import { buildCharacter, buildAccessories } from './character.js';
+import { buildVRMCharacter, vrmLights } from './vrm.js';
 import { timeline, actorState, applyPose } from './motion.js';
 import { buildWorld, makeAura } from './world.js';
 import * as O from './overlay.js';
@@ -21,12 +22,14 @@ export function makeDirector(ep, specs, renderer, out) {
   // ---------------------------------------------------------------- cast
   const cast = {};
   for (const [id, a] of Object.entries(ep.cast || {})) {
-    const ch = buildCharacter(specs[id]);
+    const sp = specs[id];
+    const ch = sp._vrm ? buildVRMCharacter(sp, sp._vrm, c => buildAccessories(sp, c)) : buildCharacter(sp);
     const holder = new THREE.Group(); holder.add(ch.root); scene.add(holder);
     const aura = makeAura(a.aura || specs[id].aura || '#4aa8ff'); scene.add(aura);
     cast[id] = { id, ch, holder, aura, segs: timeline(a), name: a.name || specs[id].name || id };
   }
   const ids = Object.keys(cast), first = ids[0];
+  const syncLights = Object.values(cast).some(c => c.ch.isVRM) ? vrmLights(scene) : () => {};
 
   // ---------------------------------------------------------------- shots and events
   let a = 0, sPrev = 0;
@@ -158,7 +161,7 @@ export function makeDirector(ep, specs, renderer, out) {
     // re-aim auras now the camera is placed
     for (const c of Object.values(cast)) if (c.aura.visible) { const p = tmpPose.get(c.id).anchors.chest.clone(), away = p.clone().sub(cam.position).setY(0).normalize(); c.aura.position.copy(p).addScaledVector(away, 0.35).add(V3(0, 0.1, 0)); }
     makeDust(s);
-    renderer.render(scene, cam);
+    syncLights(); renderer.render(scene, cam);
 
     // 2D compositing
     const dir = new THREE.Vector3(); cam.getWorldDirection(dir);
