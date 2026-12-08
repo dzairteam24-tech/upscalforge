@@ -5,6 +5,8 @@ import * as THREE from 'three';
 import { W, H, V3, clamp, lerp, ease, easeOut, back, DEG, rnd } from './util.js';
 import { buildCharacter, buildAccessories } from './character.js';
 import { buildVRMCharacter, vrmLights } from './vrm.js';
+import { buildSoftCharacter, softLights } from './soft.js';
+import { STYLE } from './toon.js';
 import { timeline, actorState, applyPose } from './motion.js';
 import { buildWorld, makeAura } from './world.js';
 import * as O from './overlay.js';
@@ -17,19 +19,21 @@ export function makeDirector(ep, specs, renderer, out) {
   const g = out.getContext('2d');
   const scene = new THREE.Scene();
   const cam = new THREE.PerspectiveCamera(40, W / H, 0.03, 900);
+  STYLE.soft = ep.style === 'soft' || Object.values(specs).some(sp => sp.body?.style === 'soft');
   const { look, dust } = buildWorld(scene, ep.world || {});
 
   // ---------------------------------------------------------------- cast
   const cast = {};
   for (const [id, a] of Object.entries(ep.cast || {})) {
     const sp = specs[id];
-    const ch = sp._vrm ? buildVRMCharacter(sp, sp._vrm, c => buildAccessories(sp, c)) : buildCharacter(sp);
+    const ch = sp._vrm ? buildVRMCharacter(sp, sp._vrm, c => buildAccessories(sp, c)) : sp.body?.style === 'soft' ? buildSoftCharacter(sp) : buildCharacter(sp);
     const holder = new THREE.Group(); holder.add(ch.root); scene.add(holder);
     const aura = makeAura(a.aura || specs[id].aura || '#4aa8ff'); scene.add(aura);
     cast[id] = { id, ch, holder, aura, segs: timeline(a), name: a.name || specs[id].name || id };
   }
   const ids = Object.keys(cast), first = ids[0];
-  const syncLights = Object.values(cast).some(c => c.ch.isVRM) ? vrmLights(scene) : () => {};
+  const softSync = STYLE.soft ? softLights(scene, renderer) : null;
+  const syncLights = softSync ? () => softSync(tmpPose.get(first)?.anchors.hips || V3()) : Object.values(cast).some(c => c.ch.isVRM) ? vrmLights(scene) : () => {};
 
   // ---------------------------------------------------------------- shots and events
   let a = 0, sPrev = 0;

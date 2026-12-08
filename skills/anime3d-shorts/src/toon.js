@@ -86,8 +86,17 @@ const FRAG = /* glsl */`
  * opts: shade (colour), deep (colour), ring (hair highlight colour), unlit, band (light edge, -1..1),
  *       map (texture with alpha), transparent, side, opacity
  */
+export const STYLE = { soft: false }; // soft: smooth lit 3D (physical materials, shadows), no ink
+
 export function toon(color, opts = {}) {
   const c = col(color);
+  if (STYLE.soft) {
+    const M = opts.unlit ? THREE.MeshBasicMaterial : THREE.MeshStandardMaterial;
+    const m = new M({ color: c, map: opts.map || null, transparent: !!opts.transparent, side: opts.side ?? THREE.FrontSide, opacity: opts.opacity ?? 1, depthWrite: opts.depthWrite ?? true });
+    if (!opts.unlit) { m.roughness = opts.roughness ?? 0.92; m.metalness = 0; }
+    if (opts.polygonOffset) { m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -2; }
+    return m;
+  }
   const m = new THREE.ShaderMaterial({
     uniforms: {
       ...SHARED,
@@ -144,7 +153,8 @@ export function inked(geo, mat, width = 2.2) {
   const g = new THREE.Group();
   const m = new THREE.Mesh(geo, mat);
   g.add(m);
-  if (width > 0) { const o = new THREE.Mesh(geo, outlineMat(width)); o.renderOrder = -1; g.add(o); }
+  if (STYLE.soft) { m.castShadow = true; m.receiveShadow = true; }
+  else if (width > 0) { const o = new THREE.Mesh(geo, outlineMat(width)); o.renderOrder = -1; g.add(o); }
   g.userData.mesh = m;
   return g;
 }

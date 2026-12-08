@@ -116,6 +116,16 @@ Kid wardrobe and props (all procedural):
 ```
 `characters/zaki.json` follows the user's own model sheet; `episodes/zaki_hello.json` is his kids intro.
 
+### Soft 3D style (`"style": "soft"`): polished kids-CG look
+
+`body.style: "soft"` builds the character in `src/soft.js` instead of the toon body:
+- smooth sculpted parts on the same rig, with physical materials (skin sheen, cloth sheen, denim twill, rubber shoes, glossy eyes);
+- real 3D eyes with lids, lashes and catchlights;
+- 3D brows, and a mouth/blush/freckles decal per expression (lip sync opens it);
+- chunky hair tufts.
+
+The whole episode then switches to soft lighting: image-based fill, a key light with soft shadows, ACES tone mapping and no ink lines. Zaki (`characters/zaki.json`) is the reference. It uses the same spec keys as the chibi style: `outfit.top/bottom/shoes`, `accessories` (cap, band, watch) and `face` (eyeSize, irisSize, eyeColor, browThick, marks).
+
 ### What makes a design read well (check every new character)
 - **Silhouette first:** at the `full` shot the outline alone should say who it is (hair shape, collar, scarf, weapon). Exaggerate one or two signature shapes.
 - **Shonen male:** a V torso (`build: athletic` or `muscular`, `shoulders` 1 to 1.1), long legs; the defaults do this. **Female:** `female: true` (narrower shoulders and waist, wider hips); `eyes: cute`, `blush: true`.

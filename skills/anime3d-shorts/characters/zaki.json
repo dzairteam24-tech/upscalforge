@@ -2,7 +2,7 @@
   "name": "Zaki",
   "note": "The user's kids-show lead (from their model sheet): red backwards cap, yellow hoodie, denim overalls with a star, red sneakers. About 1 m, 1:2.8.",
   "body": {
-    "style": "chibi",
+    "style": "soft",
     "height": 1.0,
     "headScale": 1.0,
     "chunk": 1.1,
@@ -122,10 +122,10 @@
       "color": "#e02a2a",
       "backwards": true,
       "star": "#ffd23a",
-      "y": 0.3,
-      "size": 1.2,
+      "y": 0.34,
+      "size": 1.04,
       "tilt": 0,
-      "pitch": -0.35
+      "pitch": -0.42
     },
     {
       "type": "hood",
