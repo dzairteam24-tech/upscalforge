@@ -1,0 +1,9 @@
+{
+  "name": "Hono",
+  "note": "Original fire ninja: dark brown hair, crimson top, ember eyes, red-orange aura.",
+  "model": "VRM1_Sample",
+  "vrm": { "colors": { "hair": "#3a2318", "top": "#b3202a", "bottom": "#151518", "shoes": "#151518", "eyes": "#ff7a3a" }, "outline": 0.0021, "ink": "#1a1018" },
+  "face": { "expression": "determined" },
+  "accessories": [],
+  "aura": "#ff5a2a"
+}

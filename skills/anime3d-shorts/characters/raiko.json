@@ -1,0 +1,9 @@
+{
+  "name": "Raiko",
+  "note": "Original lightning ninja: navy hair, white jacket, golden eyes, yellow aura.",
+  "model": "AvatarSample_B",
+  "vrm": { "colors": { "hair": "#1e2a5a", "top": "#ecebe6", "bottom": "#2a2a33", "shoes": "#1b1d22", "eyes": "#ffc53a" }, "outline": 0.0022, "ink": "#1a1220" },
+  "face": { "expression": "grin" },
+  "accessories": [],
+  "aura": "#ffe14a"
+}
