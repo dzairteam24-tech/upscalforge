@@ -1,0 +1,14 @@
+{
+  "name": "Faris",
+  "note": "House style chibi ninja, original: dark red spiky hair, navy high-collar top, grey trousers, red scarf.",
+  "body": { "style": "chibi", "height": 1.15, "headScale": 1, "skin": "#e6b48c" },
+  "face": { "eyes": "dot", "eyeSize": 1.2, "eyeColor": "#3a2a5a", "lashColor": "#1a1210", "browColor": "#5a1a1a", "browThick": 1.4, "chin": 0.5, "hairShadow": false, "expression": "grin" },
+  "hair": { "style": "spiky", "color": "#8a1f24", "highlight": "#d0504a", "seed": 12 },
+  "outfit": {
+    "top": { "color": "#1f2a4a", "sleeves": "long", "collar": "high", "collarColor": "#1f2a4a", "cuffs": "#c8a24a" },
+    "bottom": { "color": "#8c8f96", "type": "baggy", "wrap": "#1f2a4a" },
+    "shoes": "#1a1c22", "sole": "#c8a24a"
+  },
+  "accessories": [ { "type": "scarf", "color": "#c8202a", "length": 0.8 } ],
+  "aura": "#ff6a3a"
+}
