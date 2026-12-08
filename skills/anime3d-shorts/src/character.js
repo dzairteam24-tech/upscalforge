@@ -145,7 +145,7 @@ function drawFace(spec, exprName) {
     g.strokeStyle = lash; g.lineWidth = 6; g.beginPath(); g.moveTo(cx + sx * EW * 0.1, botY + 3); g.quadraticCurveTo(cx + sx * EW * 0.38, botY, outer[0] - sx * 6, outer[1] + 22); g.stroke();
   }
   // nose: a small shadow tick (none in the house style)
-  if (F.nose !== false && style !== 'dot') {
+  if (F.nose !== false && F.nose !== 'ball' && style !== 'dot') {
   g.fillStyle = skinShade; g.globalAlpha = 0.7; g.beginPath(); g.moveTo(fx(0.01), fy(1.78)); g.lineTo(fx(0.05), fy(1.93)); g.lineTo(fx(0.0), fy(1.94)); g.closePath(); g.fill(); g.globalAlpha = 1;
   g.strokeStyle = skinShade; g.lineWidth = 7; g.beginPath(); g.moveTo(fx(0.012), fy(1.9)); g.lineTo(fx(-0.016), fy(1.945)); g.stroke();
   g.fillStyle = 'rgba(255,255,255,.7)'; g.beginPath(); g.arc(fx(-0.004), fy(1.9), 5, 0, 7); g.fill();
@@ -180,6 +180,8 @@ function drawFace(spec, exprName) {
   for (const mk of [].concat(F.marks || [])) {
     const t = typeof mk === 'string' ? { type: mk } : mk;
     g.strokeStyle = css(t.color || '#3b2420'); g.fillStyle = g.strokeStyle;
+    if (t.type === 'freckles') { g.fillStyle = css(t.color || '#b8744e'); g.globalAlpha = 0.7; const r0 = rnd(5);
+      for (const sx of [-1, 1]) for (let i = 0; i < 7; i++) { g.beginPath(); g.arc(fx(sx * (0.3 + r0() * 0.16)), fy(1.86 + r0() * 0.09), 6 + r0() * 4, 0, 7); g.fill(); } g.globalAlpha = 1; }
     if (t.type === 'whiskers') for (const sx of [-1, 1]) for (let i = 0; i < 3; i++) {
       const y = fy(1.9 + i * 0.065), x0 = fx(sx * 0.3), x1 = fx(sx * 0.53);
       g.lineWidth = 9 - i; g.beginPath(); g.moveTo(x0, y + 4 - i * 2); g.quadraticCurveTo((x0 + x1) / 2, y - 6 + i * 3, x1, y - 2 + i * 6); g.stroke(); }
@@ -332,6 +334,28 @@ export function buildAccessories(spec, ch) {
       grp.position.set(-d.shoulderW * 0.25, d.chest * 0.35, -d.shoulderW * 0.62); grp.rotation.set(-0.25, 0, a.kind === 'staff' ? 0.6 : -0.7); B.chest.add(grp);
     }
     if (a.type === 'pouch') { const p = inked(new THREE.BoxGeometry(0.05, 0.07, 0.06), toon(c), 1.4); p.position.set(-d.limbR * 1.7, -d.thigh * 0.18, -d.limbR * 0.3); B['thigh.R'].add(p); }
+    if (a.type === 'cap') { // a baseball cap: crown, brim (backwards: brim at the back), top button, optional star on the front panel
+      const cm = toon(c), back = a.backwards !== false, grp = new THREE.Group();
+      const cr = R * (a.size ?? 1.24); const crown = inked(new THREE.SphereGeometry(cr, 36, 18, 0, Math.PI * 2, 0, 1.3), cm, 1.8); crown.scale.set(1, 0.9, 1.04); grp.add(crown);
+      const sh = new THREE.Shape(); sh.absellipse(0, 0, R * 0.62, R * 0.72, Math.PI, 2 * Math.PI, false); sh.lineTo(R * 0.62, R * 0.02); sh.lineTo(-R * 0.62, R * 0.02);
+      const bg = new THREE.ExtrudeGeometry(sh, { depth: R * 0.05, bevelEnabled: false, curveSegments: 24 }); bg.rotateX(-Math.PI / 2); bg.translate(0, 0, cr * 0.8);
+      const brim = inked(bg, toon(a.brim || c), 1.8); brim.rotation.x = 0.1; brim.position.y = cr * 0.24; grp.add(brim);
+      const btn = inked(new THREE.SphereGeometry(R * 0.08, 10, 8), cm, 1.2); btn.position.y = cr * 0.9; grp.add(btn);
+      if (a.star) { const st = new THREE.Shape(); for (let i = 0; i <= 10; i++) { const an = i / 10 * Math.PI * 2, rr = (i % 2 ? 0.45 : 1) * R * 0.2; (i ? st.lineTo : st.moveTo).call(st, Math.sin(an) * rr, Math.cos(an) * rr); }
+        const sg = new THREE.ExtrudeGeometry(st, { depth: R * 0.03, bevelEnabled: false }); const sm = inked(sg, toon(a.star, { band: -0.5 }), 1.2);
+        sm.position.set(0, cr * 0.5, cr * 0.9); sm.rotation.x = -0.55; grp.add(sm); }
+      grp.position.copy(C).add(V3(0, R * (a.y ?? 0.22), -R * 0.02)); grp.rotation.set(a.pitch ?? (back ? -0.12 : 0.12), back ? Math.PI : 0, a.tilt ?? 0); head.add(grp);
+    }
+    if (a.type === 'hood') { // a hoodie's hood lying on the upper back
+      const hg = new THREE.SphereGeometry(1, 20, 14); hg.scale(d.shoulderW * 0.62, d.chest * 0.3, d.shoulderW * 0.32);
+      const hm = inked(hg, toon(c), 1.8); hm.position.set(0, d.chest * 0.98, -d.shoulderW * 0.42); hm.rotation.x = -0.35; B.chest.add(hm);
+    }
+    if (a.type === 'band' || a.type === 'watch') { // a wristband or a watch on the forearm, near the wrist
+      const side = a.side || (a.type === 'watch' ? 'L' : 'R'), lr = d.limbR * (a.size ?? 0.62);
+      const tg = new THREE.TorusGeometry(lr, lr * 0.28, 8, 24); tg.rotateX(Math.PI / 2);
+      const bm = inked(tg, toon(c), 1.2); bm.position.set(0, -d.lowerArm * 0.86, 0); B['lowerArm.' + side].add(bm);
+      if (a.type === 'watch') { const f = inked(new THREE.BoxGeometry(lr * 0.9, lr * 0.3, lr * 0.9), toon(a.face || '#ffd23a', { band: -0.5 }), 1.2); f.position.set(0, -d.lowerArm * 0.86, lr * 1.1); B['lowerArm.' + side].add(f); }
+    }
     // belts are drawn on the body by the garment shader (body.js)
     if (a.type === 'ears' || a.type === 'horns') {
       for (const s of [-1, 1]) { const S = C.clone().add(V3(s * R * 0.55, R * 0.75, -R * 0.1)), n = S.clone().sub(C).normalize();
@@ -367,7 +391,7 @@ export function buildCharacter(spec) {
   const head = B.head;
   const headSkin = toon(skinC, { shade: skin.uniforms.uShade.value, band: d.chibi ? -1.6 : -0.8 }); // house style: no shadow across the face
   const hm = inked(headGeo(R, spec.face?.chin ?? 1), headSkin, 2.2); hm.position.copy(C); head.add(hm);
-  if (!d.chibi) for (const s of [-1, 1]) { const e = new THREE.SphereGeometry(1, 12, 10); e.scale(R * 0.12, R * 0.22, R * 0.09);
+  if (!d.chibi || spec.face?.ears) for (const s of [-1, 1]) { const e = new THREE.SphereGeometry(1, 12, 10); const ek = d.chibi ? 1.25 : 1; e.scale(R * 0.12 * ek, R * 0.2 * ek, R * 0.09 * ek);
     const em = inked(e, headSkin, 1.6); em.position.copy(C).add(V3(s * R * 0.9, -R * 0.08, -R * 0.08)); em.rotation.y = s * 0.5; head.add(em); }
   const faceGeo = headGeo(R * 1.004, spec.face?.chin ?? 1, 48, 40, Math.PI / 2 - PHI_SPAN / 2, PHI_SPAN, TH0, TH_SPAN);
   const faceTex = {}; const faceMat = toon('#ffffff', { map: null, transparent: true, band: d.chibi ? -1.6 : -0.8, polygonOffset: true, depthWrite: false });
@@ -375,6 +399,8 @@ export function buildCharacter(spec) {
   const setExpression = name => { if (!faceTex[name]) faceTex[name] = drawFace(spec, name); faceMat.uniforms.uMap.value = faceTex[name]; faceMat.uniforms.uHasMap.value = 1; };
   setExpression(spec.face?.expression || 'neutral');
 
+  if (spec.face?.nose === 'ball') { const ng = new THREE.SphereGeometry(R * 0.085, 16, 12); ng.scale(1.15, 0.95, 0.9);
+    const nm = inked(ng, headSkin, 1.0); nm.position.copy(C).add(V3(0, -R * 0.17, R * 0.99)); head.add(nm); }
   const ch = { ...rig, spec, headC: C, headR: R, setExpression, setFist: body.setFist };
   buildHair(spec, head, C, d.chibi ? R * 1.07 : R); // big round heads: keep side locks outside the cheeks
   const tails = buildAccessories(spec, ch);

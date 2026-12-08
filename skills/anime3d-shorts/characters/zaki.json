@@ -1,43 +1,147 @@
 {
   "name": "Zaki",
-  "note": "House style: chunky big-head character for shorts and stories.",
+  "note": "The user's kids-show lead (from their model sheet): red backwards cap, yellow hoodie, denim overalls with a star, red sneakers. About 1 m, 1:2.8.",
   "body": {
-    "height": 1.15,
+    "style": "chibi",
+    "height": 1.0,
     "headScale": 1.0,
-    "skin": "#e9b98f",
-    "muscles": 0.3,
-    "style": "chibi"
+    "chunk": 1.1,
+    "skin": "#f4c8a4",
+    "hips": 0.78
   },
   "face": {
-    "eyes": "dot",
-    "eyeSize": 1.2,
-    "eyeColor": "#5a3a22",
-    "lashColor": "#1a1210",
-    "browColor": "#3a2416",
-    "browThick": 1.4,
-    "expression": "smile",
-    "chin": 0.5,
-    "hairShadow": false
+    "eyes": "round",
+    "eyeSize": 1.35,
+    "irisSize": 1.25,
+    "lashFlick": 4,
+    "eyeColor": "#7a4a22",
+    "lashColor": "#2a1a12",
+    "browColor": "#4a2a16",
+    "browThick": 1.5,
+    "chin": 0.45,
+    "hairShadow": false,
+    "nose": "ball",
+    "ears": true,
+    "blush": true,
+    "marks": [
+      "freckles"
+    ],
+    "expression": "grin"
   },
   "hair": {
-    "style": "short",
-    "color": "#3a2416",
-    "highlight": "#7a5a40",
-    "seed": 4
+    "style": "messy",
+    "color": "#5a3420",
+    "highlight": "#a8704a",
+    "seed": 4,
+    "groups": [
+      {
+        "n": 14,
+        "az": [
+          60,
+          180
+        ],
+        "el": [
+          5,
+          40
+        ],
+        "len": [
+          0.3,
+          0.5
+        ],
+        "rad": 0.24,
+        "out": 0.7,
+        "back": 0.3,
+        "down": 0.5,
+        "droop": 0.1,
+        "mirror": true
+      },
+      {
+        "n": 6,
+        "az": [
+          -40,
+          40
+        ],
+        "el": [
+          34,
+          44
+        ],
+        "len": [
+          0.12,
+          0.18
+        ],
+        "rad": 0.2,
+        "out": 0.9,
+        "front": 0.3,
+        "down": 0.4
+      },
+      {
+        "n": 2,
+        "az": [
+          80,
+          80
+        ],
+        "el": [
+          0,
+          0
+        ],
+        "len": [
+          0.45,
+          0.45
+        ],
+        "rad": 0.22,
+        "out": 0.4,
+        "down": 1,
+        "flat": 0.5,
+        "mirror": true
+      }
+    ],
+    "hairline": 0.42
   },
   "outfit": {
     "top": {
-      "color": "#2f9e8f",
-      "sleeves": "long",
-      "cuffs": "#f2efe8",
-      "zip": "#f2efe8"
+      "color": "#ffc928",
+      "sleeves": "short",
+      "sleeveLength": 0.75,
+      "tucked": true
     },
     "bottom": {
-      "color": "#d9c9a8",
-      "type": "pants"
+      "color": "#3a66b0",
+      "type": "overalls",
+      "length": 0.62,
+      "rollup": true,
+      "wrap": "#5f86c8",
+      "patch": "#ffd23a"
     },
-    "shoes": "#f4f2ee",
-    "sole": "#2a2a30"
+    "shoes": "#e8322e",
+    "sole": "#ffffff",
+    "socks": null
   },
-  "accessories": []
+  "accessories": [
+    {
+      "type": "cap",
+      "color": "#e02a2a",
+      "backwards": true,
+      "star": "#ffd23a",
+      "y": 0.3,
+      "size": 1.2,
+      "tilt": 0,
+      "pitch": -0.35
+    },
+    {
+      "type": "hood",
+      "color": "#ffc928"
+    },
+    {
+      "type": "band",
+      "color": "#4a2c1c",
+      "side": "R"
+    },
+    {
+      "type": "watch",
+      "color": "#2a2a30",
+      "face": "#ffd23a",
+      "side": "L"
+    }
+  ],
+  "aura": "#ffd23a"
 }

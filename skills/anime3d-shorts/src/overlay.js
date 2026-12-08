@@ -128,7 +128,7 @@ export function banner(g, t, text) {
   g.save(); g.translate(W / 2, y); g.rotate(-0.07); g.scale(lerp(1.6, 1, k), lerp(1.6, 1, k)); g.globalAlpha = clamp(t / 0.08);
   g.fillStyle = PAPER; g.strokeStyle = INK; g.lineWidth = 8; g.beginPath(); g.moveTo(-500, -140); g.lineTo(490, -128); g.lineTo(505, 118); g.lineTo(-488, 132); g.closePath(); g.fill(); g.stroke();
   g.fillStyle = '#d42a2a'; g.fillRect(-470, 70, 940, 26);
-  fitFont(g, text, 900, 120, 900); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = INK; g.fillText(text, 0, -18);
+  fitFont(g, text, 900, 120, 900); g.direction = isRTL(text) ? 'rtl' : 'ltr'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = INK; g.fillText(text, 0, -18);
   g.restore(); if (t < 2 / 60) { g.fillStyle = 'rgba(255,255,255,.7)'; g.fillRect(0, 0, W, H); }
 }
 /** A full-screen explainer card: ink on paper, lines pop in one by one. card: { lines: [..], big, color } */

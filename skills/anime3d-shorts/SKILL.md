@@ -103,6 +103,19 @@ mouth and an evenly lit face. All in code (no outside tools or models).
 `characters/zaki.json` and `characters/lina.json` are the reference pair; `episodes/house_dialogue.json` shows them
 talking. Every motion clip works (pose offsets scale with leg length); close-ups back off for the big head.
 
+Kid wardrobe and props (all procedural):
+```jsonc
+"face": { "eyes": "round", "nose": "ball", "ears": true, "marks": ["freckles"] },
+"bottom": { "type": "overalls", "color": "#3a66b0", "patch": "#ffd23a", "rollup": true, "wrap": "#5f86c8" },
+"accessories": [
+  { "type": "cap", "color": "#e02a2a", "backwards": true, "star": "#ffd23a", "size": 1.2, "y": 0.3, "pitch": -0.35 },
+  { "type": "hood", "color": "#ffc928" },
+  { "type": "band", "color": "#4a2c1c", "side": "R" },
+  { "type": "watch", "color": "#2a2a30", "face": "#ffd23a", "side": "L" }
+]
+```
+`characters/zaki.json` follows the user's own model sheet; `episodes/zaki_hello.json` is his kids intro.
+
 ### What makes a design read well (check every new character)
 - **Silhouette first:** at the `full` shot the outline alone should say who it is (hair shape, collar, scarf, weapon). Exaggerate one or two signature shapes.
 - **Shonen male:** a V torso (`build: athletic` or `muscular`, `shoulders` 1 to 1.1), long legs; the defaults do this. **Female:** `female: true` (narrower shoulders and waist, wider hips); `eyes: cute`, `blush: true`.

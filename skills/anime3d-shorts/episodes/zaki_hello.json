@@ -1,0 +1,185 @@
+{
+  "title": "Zaki says hello",
+  "world": {
+    "look": "day",
+    "seed": 21,
+    "density": 60
+  },
+  "grade": "vivid",
+  "glow": 0.18,
+  "cast": {
+    "zaki": {
+      "character": "zaki",
+      "name": "زكي",
+      "at": [
+        0,
+        0
+      ],
+      "face": 0,
+      "actions": [
+        {
+          "do": "wave",
+          "for": 2.4,
+          "expr": "grin"
+        },
+        {
+          "do": "talk",
+          "for": 4.2,
+          "expr": "smile"
+        },
+        {
+          "do": "run",
+          "for": 2.6,
+          "speed": 3,
+          "turn": 90,
+          "expr": "grin"
+        },
+        {
+          "do": "jump",
+          "for": 0.3,
+          "expr": "surprised"
+        },
+        {
+          "do": "air",
+          "for": 0.6,
+          "dist": 1.2,
+          "height": 0.8,
+          "expr": "grin"
+        },
+        {
+          "do": "hero",
+          "for": 2.4,
+          "turn": 0,
+          "expr": "grin"
+        },
+        {
+          "do": "talk",
+          "for": 2.5,
+          "expr": "smile"
+        },
+        {
+          "do": "wave",
+          "for": 3,
+          "expr": "grin"
+        }
+      ]
+    }
+  },
+  "shots": [
+    {
+      "len": 2.4,
+      "s": 0,
+      "cam": "medium",
+      "angle": 15,
+      "roll": 0
+    },
+    {
+      "len": 2.2,
+      "s": 2.4,
+      "cam": "face",
+      "angle": 10,
+      "roll": 0,
+      "dist": 1.6
+    },
+    {
+      "len": 2.0,
+      "s": 4.6,
+      "cam": "full",
+      "angle": 30,
+      "roll": 0
+    },
+    {
+      "len": 1.4,
+      "s": 6.6,
+      "cam": "side",
+      "roll": 0
+    },
+    {
+      "len": 1.15,
+      "s": 8.0,
+      "cam": "lowWide",
+      "angle": 60,
+      "roll": 0
+    },
+    {
+      "len": 1.2,
+      "s": 9.15,
+      "rate": 0.6,
+      "cam": "lowWide",
+      "angle": 80,
+      "roll": 0
+    },
+    {
+      "len": 1.0,
+      "s": 9.87,
+      "rate": 0.8,
+      "cam": "full",
+      "angle": 20,
+      "roll": 0
+    },
+    {
+      "len": 1.8,
+      "s": 10.67,
+      "cam": "hero",
+      "angle": 15,
+      "roll": 0
+    },
+    {
+      "len": 2.5,
+      "s": 12.5,
+      "cam": "face",
+      "angle": -10,
+      "roll": 0,
+      "dist": 1.6
+    },
+    {
+      "len": 2.0,
+      "s": 15.0,
+      "cam": "medium",
+      "angle": 0,
+      "roll": 0
+    }
+  ],
+  "dialogue": [
+    {
+      "who": "zaki",
+      "at": 0.3,
+      "for": 1.9,
+      "text": "مرحبا يا أصدقاء!",
+      "expr": "grin"
+    },
+    {
+      "who": "zaki",
+      "at": 2.5,
+      "for": 1.9,
+      "text": "أنا زكي!",
+      "expr": "grin"
+    },
+    {
+      "who": "zaki",
+      "at": 4.7,
+      "for": 1.8,
+      "text": "أحب اللعب في الحديقة!",
+      "expr": "smile"
+    },
+    {
+      "who": "zaki",
+      "at": 11.4,
+      "for": 1.5,
+      "text": "ياي!",
+      "expr": "grin"
+    },
+    {
+      "who": "zaki",
+      "at": 13.3,
+      "for": 2.2,
+      "text": "تعال نلعب معي!",
+      "expr": "smile"
+    }
+  ],
+  "captions": [],
+  "banner": {
+    "at": 15.8,
+    "text": "تابعونا في الحلقة الجاية!"
+  }
+}

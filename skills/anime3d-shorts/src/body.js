@@ -128,8 +128,9 @@ export function buildBody(rig, spec) {
 
   // ---- the shapes (all sizes scale with height and build)
   const wide = bot.type === 'wide' ? 1.32 : bot.type === 'baggy' ? 1.16 : 1;
-  const hw = d.hipW * (fem ? 1.9 : 1.5), waist = 0.13 * sc * lerp(1, k, 0.5) * (fem ? 0.8 : 1), rib = d.shoulderW * (fem ? 0.78 : 0.86);
+  let hw = d.hipW * (fem ? 1.9 : 1.5), waist = 0.13 * sc * lerp(1, k, 0.5) * (fem ? 0.8 : 1), rib = d.shoulderW * (fem ? 0.78 : 0.86);
   const torso = [], limbs = [];
+  if (d.chibi) { hw = Math.min(hw, rib * 0.88); waist = rib * 0.9; } // a kid: a straight bean torso, no hourglass
   torso.push(ellipsoid(J.hips.clone().add(V3(0, -0.01 * sc, -0.004)), hw, 0.115 * sc, 0.105 * sc * (fem ? 1.06 : 1)));
   torso.push(ellipsoid(J.spine.clone().add(V3(0, 0.05 * sc, 0.002)), waist, 0.12 * sc, waist * 0.72));
   if (!fem) torso.push(ellipsoid(J.spine.clone().add(V3(0, d.spine * 0.9, 0)), rib * 0.86, 0.1 * sc, rib * 0.6)); // lats: a V from the waist up
@@ -207,7 +208,14 @@ export function buildBody(rig, spec) {
   const shoeTop = legLen - (O.boots ? d.shin * 0.45 : 0.006);
   const gloveLen = O.gloves ? (O.gloveLength ?? 0.07 * sc) : -1;
   const accentY = J.chest.y + d.chest * (top.accentFrom ?? 0.62), accentArm = top.accentSleeves === 'full' ? sleeveLen : top.accentSleeves ? d.upperArm * 0.98 : 0.035 * sc;
-  const cuffW = 0.045 * sc, beltW = 0.042 * sc, wrapAt = d.thigh + d.shin * 0.58, wrapW = d.shin * 0.3;
+  const cuffW = 0.045 * sc, beltW = 0.042 * sc;
+  const wrapW = bot.rollup ? 0.05 * sc : d.shin * 0.3, wrapAt = bot.rollup ? pantsLen - wrapW / 2 : d.thigh + d.shin * 0.58;
+  // overalls: a bib on the chest front and two straps over the shoulders, drawn over the top; an optional star patch and buttons
+  const over = bot.type === 'overalls', bibW = d.shoulderW * (bot.bibWidth ?? 0.5), bibTop = J.chest.y + d.chest * (bot.bibTop ?? 0.62);
+  const strapX = d.shoulderW * 0.52, strapW = 0.032 * sc * (bot.strapWidth ?? 1);
+  const starC = [0, pantsTop + (bibTop - pantsTop) * 0.55], starR = bibW * 0.5;
+  const starF = (x, y) => { const dx = x - starC[0], dy = y - starC[1], r = Math.hypot(dx, dy), a = Math.atan2(dx, dy);
+    const seg = Math.PI / 5, u = Math.abs(((a % (2 * seg)) + 2 * seg) % (2 * seg) - seg) / seg; return lerp(starR * 0.45, starR, u) - r; };
   for (let i = 0; i < cnt; i++) {
     v.fromBufferAttribute(p, i);
     const ds = segs.map(sg => segDist(sg, v));
@@ -227,7 +235,13 @@ export function buildBody(rig, spec) {
     // a shoulder vertex owned by the chest still belongs to the sleeve where it lies beyond the shoulder joint
     if (kind === 'torso' && Math.abs(v.x) > d.shoulderW * 0.92 && v.y > J.chest.y + d.chest * 0.45) { kind = 'arm'; sArm = 0.001; }
     const y = v.y;
-    let fTop, fPants, fShoes = -1, fGloves = -1, fAccent, fCuff = -1, fBelt = -1, fZip = -1, fWrap = -1, fNeck = -1;
+    let fTop, fPants, fShoes = -1, fGloves = -1, fAccent, fCuff = -1, fBelt = -1, fZip = -1, fWrap = -1, fNeck = -1, fOver = -1, fPatch = -1;
+    if (over && (kind === 'torso' || (kind === 'arm' && sArm < 0.01))) {
+      const bib = Math.min(bibW - Math.abs(v.x), bibTop - y, v.z - 0.004 * sc);
+      const strap = Math.min(strapW / 2 - Math.abs(Math.abs(v.x) - strapX * (v.z > 0 ? 1 - clamp((bibTop - y) / 0.05, 0, 1) * 0.0 : 1)), y - pantsTop);
+      fOver = Math.max(bib, strap, pantsTop + 0.01 * sc - y);
+      if (bot.patch !== false && v.z > 0) fPatch = Math.max(starF(v.x, y), 0.013 * sc - Math.hypot(Math.abs(v.x) - bibW * 0.72, y - (bibTop - 0.018 * sc)));
+    }
     if (kind === 'torso') {
       fTop = Math.min(y - hemY, neckBase.y + 0.02 * sc - y); fPants = pantsTop - y; fAccent = y - accentY;
       if (bot.belt || spec.accessories?.some?.(a => a.type === 'belt')) fBelt = beltW / 2 - Math.abs(y - pantsTop + beltW * 0.3);
@@ -240,7 +254,7 @@ export function buildBody(rig, spec) {
       if (bot.wrap) fWrap = wrapW / 2 - Math.abs(sLeg - wrapAt);
       fTop = y - hemY; // the top covers the upper thigh only where its hem hangs that low
     } else { fTop = (top.collar === 'turtle') ? neckBase.y + d.neck * 2 - y : -1; fPants = -1; fAccent = -1; fNeck = v.z > -0.01 ? y - (headBase.y - 0.055 * sc) : -1; }
-    R1.set([fTop, fPants, fShoes, fGloves], i * 4); R2.set([fAccent, fCuff, fBelt, fZip], i * 4); R3.set([fWrap, fNeck, 0, 0], i * 4);
+    R1.set([fTop, fPants, fShoes, fGloves], i * 4); R2.set([fAccent, fCuff, fBelt, fZip], i * 4); R3.set([fWrap, fNeck, fOver, fPatch], i * 4);
   }
   geo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(sIdx, 4));
   geo.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sW, 4));
@@ -300,7 +314,7 @@ export function skinShade(spec) {
 const BODY_FRAG = /* glsl */`
   uniform vec3 uLight, uLightCol, uAmbient, uRimCol, uFogCol, uInk;
   uniform float uRim, uFogNear, uFogFar;
-  uniform vec3 cSkin, sSkin, cTop, cPants, cShoes, cGloves, cAccent, cCuff, cBelt, cZip, cWrap, uTint;
+  uniform vec3 cSkin, sSkin, cTop, cPants, cShoes, cGloves, cAccent, cCuff, cBelt, cZip, cWrap, cPatch, uTint;
   varying vec3 vN; varying vec3 vWN; varying vec3 vView; varying float vDepth;
   varying vec4 vR1; varying vec4 vR2; varying vec4 vR3;
   float on(float f) { float w = max(fwidth(f), 1e-5) * 0.7; return smoothstep(-w, w, f); }
@@ -315,10 +329,13 @@ const BODY_FRAG = /* glsl */`
     c = mix(c, cCuff, cuff);    code += cuff * 8.0;
     c = mix(c, cBelt, belt);    code += belt * 16.0;
     c = mix(c, cZip, zip);      code += zip * 32.0;
+    float ov = on(vR3.z), ptc = on(vR3.w) * ov;
+    c = mix(c, cPants, ov);     code += ov * 512.0;
+    c = mix(c, cPatch, ptc);    code += ptc * 1024.0;
     c = mix(c, cWrap, wrap);    code += wrap * 64.0;
     c = mix(c, cShoes, shoes);  code += shoes * 128.0;
     c = mix(c, cGloves, gloves);code += gloves * 256.0;
-    float isSkin = 1.0 - clamp(pants + topm + cuff + belt + wrap + shoes + gloves, 0.0, 1.0);
+    float isSkin = 1.0 - clamp(pants + topm + cuff + belt + wrap + shoes + gloves + ov, 0.0, 1.0);
     vec3 shade = mix(c * uTint, sh, isSkin);
     vec3 deep = shade * mix(vec3(0.82, 0.8, 0.9), vec3(0.9, 0.82, 0.86), isSkin);
     vec3 n = normalize(vWN);
@@ -351,7 +368,7 @@ export function bodyMaterial(spec) {
       cSkin: C(spec.body?.skin || '#f3cfb3'), sSkin: { value: skinShade(spec) },
       cTop: C(topC), cPants: C(bot.color || '#3a3a44'), cShoes: C(O.socks || O.shoes || '#1e1e24'), cGloves: C(O.gloves || '#222'),
       cAccent: C(top.accent || topC), cCuff: C(top.cuffs || topC), cBelt: C(bot.belt || (spec.accessories || []).find(a => a.type === 'belt')?.color || '#2a2a30'),
-      cZip: C(top.zip === true ? '#e9e4dc' : (top.zip || '#e9e4dc')), cWrap: C(bot.wrap || '#eeeeee'),
+      cZip: C(top.zip === true ? '#e9e4dc' : (top.zip || '#e9e4dc')), cWrap: C(bot.wrap || '#eeeeee'), cPatch: C(bot.patch || '#ffd23a'),
       uTint: { value: new THREE.Vector3(0.74, 0.72, 0.86) },
     },
     vertexShader: SKIN_VERT_BODY, fragmentShader: BODY_FRAG,
