@@ -138,6 +138,13 @@ export function makeDirector(ep, specs, renderer, out) {
     dust.end();
   }
 
+  // ---------------------------------------------------------------- dialogue: [{ who, text, at, for, expr }] in film time
+  const lines = (ep.dialogue || []).map(l => ({ ...l, for: l.for ?? Math.max(1.2, l.text.split(/\s+/).length * 0.38) }));
+  const speaking = (id, f) => lines.find(l => l.who === id && f >= l.at && f < l.at + l.for);
+  // mouth opening 0..1: syllable rhythm, closed between words and at the end of the line
+  const mouth = (l, f) => { const t = f - l.at; if (t > l.for - 0.15) return 0;
+    const v = Math.abs(Math.sin(t * 15.5)) * (0.55 + 0.45 * Math.abs(Math.sin(t * 4.1 + 1.3))); return v * (Math.sin(t * 2.3) > -0.85 ? 1 : 0.15); };
+
   // ---------------------------------------------------------------- one frame
   const grade = sh => O.GRADES[sh.grade || ep.grade || 'warm'] || 'none';
   function frame(f) {
@@ -150,9 +157,12 @@ export function makeDirector(ep, specs, renderer, out) {
     for (const c of Object.values(cast)) {
       c.holder.visible = !(sh.hide || []).includes(c.id);
       const { st } = place(c, s, sq);
-      const ex = sh.expr?.[c.id] || st.expr || c.ch.spec.face?.expression || 'neutral';
+      const ln = speaking(c.id, f);
+      const ex = ln?.expr || sh.expr?.[c.id] || st.expr || c.ch.spec.face?.expression || 'neutral';
       const blink = !sh.expr?.[c.id] && !st.expr && ((s + c.id.length * 0.7) % 3.3) < 0.09;
       c.ch.setExpression(blink ? 'blink' : ex);
+      const mv = ln ? mouth(ln, f) : 0;
+      if (c.ch.setMouth) c.ch.setMouth(mv); else if (mv > 0.45) c.ch.setExpression('talk');
       const auraOn = (sh.aura || []).includes(c.id) || st.seg.aura;
       c.aura.visible = !!auraOn && c.holder.visible;
       if (c.aura.visible) { const p = tmpPose.get(c.id).anchors.chest.clone(), away = p.clone().sub(cam.position).setY(0).normalize(); c.aura.position.copy(p).addScaledVector(away, 0.35).add(V3(0, 0.1, 0)); c.aura.userData.draw(f); }
@@ -182,6 +192,10 @@ export function makeDirector(ep, specs, renderer, out) {
     if (fx.includes('freeze')) { O.freezeGrid(g); (sh.arrows || []).forEach((ar, i) => { const p = scr(A[ar.to] || A.chest); if (p) O.arrowTo(g, p.x + (ar.dx ?? (i % 2 ? -220 : 220)), p.y + (ar.dy ?? -230), p.x, p.y, ar.text, clamp((t - 0.2 - i * 0.5) / 0.2)); }); }
     for (const tg of sh.tags || []) { const c = tmpPose.get(tg.on || sh.on); const p = c && scr(c.anchors.headTop.clone().add(V3(0, 0.25, 0))); if (p) O.tag(g, p.x, p.y, tg.text, back01(t - (tg.at ?? 0.2)), tg.bg, tg.fg, tg.size); }
     O.titleStrip(g, t, sh.title);
+    for (const l of lines) { if (f < l.at || f >= l.at + l.for + 0.1 || (sh.bubbles === false)) continue;
+      const c = cast[l.who]; const p = c && c.holder.visible ? scr(tmpPose.get(l.who).anchors.headTop.clone().add(V3(0, 0.12, 0))) : null;
+      const k = clamp((f - l.at) / 0.2) * clamp((l.at + l.for + 0.1 - f) / 0.1);
+      O.bubble(g, p ? p.x : W / 2, p ? p.y : H * 0.55, l.text, k, l.name ?? c?.name ?? '', l.color); }
     O.captions(g, words, f, H * (sh.captionY ?? ep.captionY ?? 0.8));
     O.banner(g, f - (ep.banner?.at ?? 1e9), ep.banner?.text);
     O.finish(g, f, ep.finish);

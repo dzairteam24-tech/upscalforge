@@ -137,6 +137,12 @@ export function buildVRMCharacter(spec, vrm, attach) {
     for (const p of PRESETS) if (EM.getExpression(p)) EM.setValue(p, w[p] || 0);
   };
 
+  // lip flaps during dialogue: open the mouth on top of the expression (v = 0..1)
+  let base = {};
+  const setExpr0 = setExpression;
+  const setExpr = name => { base = EXPR[name] || EXPR.neutral; setExpr0(name); };
+  const setMouth = v => { if (!EM) return; if (EM.getExpression('aa')) EM.setValue('aa', Math.max(base.aa || 0, v * 0.85)); if (EM.getExpression('oh')) EM.setValue('oh', v * 0.25); };
+
   // retarget a motion pose (quaternions per our bone) onto the normalized VRM rig
   const tmp = new THREE.Quaternion();
   const applyPose = (pose, q) => {
@@ -153,7 +159,7 @@ export function buildVRMCharacter(spec, vrm, attach) {
 
   const eyeL = nb('leftEye'), eyeR = nb('rightEye'), headB = bones.head;
   const headUp = (headY * 0.12);
-  const ch = { root, bones, dims, spec, vrm, setExpression, setFist, applyPose, isVRM: true,
+  const ch = { root, bones, dims, spec, vrm, setExpression: setExpr, setMouth, setFist, applyPose, isVRM: true,
     headC: V3(0, headUp * 0.55, 0.01), headR: headUp * 1.05 };
   ch.joint = name => {
     const w = new THREE.Vector3();
@@ -174,7 +180,7 @@ export function buildVRMCharacter(spec, vrm, attach) {
     vrm.update(0); vrm.springBoneManager?.reset();
     for (let i = 0; i < 24; i++) vrm.update(1 / 30);
   };
-  setExpression(spec.face?.expression || 'neutral');
+  setExpr(spec.face?.expression || 'neutral');
   return ch;
 }
 const IDQ = new THREE.Quaternion();

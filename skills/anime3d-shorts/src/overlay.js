@@ -165,3 +165,33 @@ export function finish(g, f, opts = {}) {
   g.globalAlpha = opts.grain ?? 0.03; const o = rnd(Math.floor(f * 60) + 1); g.drawImage(NOISE, -o() * 512, -o() * 512, W + 1024, H + 1024); g.globalAlpha = 1;
   const vg = g.createRadialGradient(W / 2, H / 2, H * 0.32, W / 2, H / 2, H * 0.78); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, `rgba(20,5,15,${opts.vignette ?? 0.45})`); g.fillStyle = vg; g.fillRect(0, 0, W, H);
 }
+
+/**
+ * A speech bubble: paper box with an ink border and a tail pointing at (tx, ty), the speaker's head.
+ * k: pop-in (0..1). name: optional speaker label on the box. Wraps the text to fit 820 px.
+ */
+export function bubble(g, tx, ty, text, k = 1, name = '', color = PAPER) {
+  if (k <= 0 || !text) return;
+  g.save(); const size = 60; g.font = `800 ${size}px ${FONT}`; const rtl = isRTL(text); g.direction = rtl ? 'rtl' : 'ltr';
+  const words = text.split(/\s+/), lines = []; let cur = '';
+  for (const w of words) { const t = cur ? cur + ' ' + w : w; if (g.measureText(t).width > 820 && cur) { lines.push(cur); cur = w; } else cur = t; }
+  if (cur) lines.push(cur);
+  const lh = size * 1.35, bw = Math.max(...lines.map(l => g.measureText(l).width)) + 90, bh = lines.length * lh + 60;
+  // box above the head, kept on screen and below the title strip
+  let bx = clamp(tx - bw / 2, 40, W - 40 - bw), by = clamp(ty - 90 - bh, 230, H * 0.62);
+  const tailX = clamp(tx, bx + 70, bx + bw - 70), tailY = Math.min(Math.max(ty - 20, by + bh + 40), by + bh + 180);
+  g.translate(tailX, by + bh); g.scale(lerp(0.6, 1, back(k)), lerp(0.6, 1, back(k))); g.translate(-tailX, -(by + bh)); g.globalAlpha = clamp(k * 3);
+  const r = 46;
+  g.beginPath();
+  g.moveTo(bx + r, by); g.lineTo(bx + bw - r, by); g.quadraticCurveTo(bx + bw, by, bx + bw, by + r);
+  g.lineTo(bx + bw, by + bh - r); g.quadraticCurveTo(bx + bw, by + bh, bx + bw - r, by + bh);
+  g.lineTo(tailX + 34, by + bh); g.lineTo(tailX, tailY); g.lineTo(tailX - 34, by + bh);
+  g.lineTo(bx + r, by + bh); g.quadraticCurveTo(bx, by + bh, bx, by + bh - r); g.lineTo(bx, by + r); g.quadraticCurveTo(bx, by, bx + r, by); g.closePath();
+  g.fillStyle = 'rgba(0,0,0,.25)'; g.save(); g.translate(10, 12); g.fill(); g.restore();
+  g.fillStyle = color; g.fill(); g.lineWidth = 7; g.strokeStyle = INK; g.stroke();
+  g.fillStyle = INK; g.textAlign = 'center'; g.textBaseline = 'middle';
+  lines.forEach((l, i) => g.fillText(l, bx + bw / 2, by + 30 + lh * (i + 0.5)));
+  if (name) { g.font = `900 40px ${FONT}`; const nw = g.measureText(name).width + 40, nx = rtl ? bx + bw - nw - 30 : bx + 30;
+    g.fillStyle = INK; g.fillRect(nx, by - 30, nw, 56); g.fillStyle = YELLOW; g.fillText(name, nx + nw / 2, by - 2); }
+  g.restore();
+}

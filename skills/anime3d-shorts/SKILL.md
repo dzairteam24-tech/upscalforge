@@ -175,6 +175,23 @@ files stay out of git). Any VRM the user owns or has a licence for can go in `mo
 - Text and look: `title: [big, small]` (a paper strip at the top); `tags: [{ "on", "text", "at" }]` (a name tag over a head); `grade` (`warm cool vivid blueprint mono manga flashback night`); `expr: { "hero": "shout" }` (overrides the action's expression); `hide: ["rival"]`; `aura: ["hero"]`.
 - `card: { "big": "x2", "lines": ["...", "..."], "dark": false }` makes a full-screen explainer card with no 3D.
 
+### Dialogue (two characters talking)
+
+```jsonc
+"dialogue": [
+  { "who": "rival", "at": 0.7, "for": 2.4, "text": "...", "expr": "smile" },   // film time, like captions
+  { "who": "hero",  "at": 3.3, "for": 2.6, "text": "...", "expr": "calm", "name": "رين", "color": "#ffffff" }
+]
+```
+- Each line draws a speech bubble over the speaker's head (with the cast `name` as a label), flaps the mouth
+  (VRM: the `aa`/`oh` visemes; procedural: the `talk` face) and sets the line's expression. `for` defaults to the
+  word count times 0.38 s. `bubbles: false` on a shot hides them; captions still work alongside.
+- Give the speaker a `talk` action for the same time, and the listener `idle`.
+- Stand the two 1.7 m apart facing each other (`at: [-0.85, 0]`, `face: 90` and `at: [0.85, 0]`, `face: -90`).
+- Camera grammar: open on `two` (`dist` about 6 in portrait), then `ots` from the listener onto the speaker
+  (`on`: listener, `with`: speaker; flip `side` with the speaker), `face` for punchlines and reactions, and cut on each new
+  line. `episodes/dialogue.json` is a worked example.
+
 ## 4. The edit: rules that make it feel like anime
 
 1. **Cut every 0.6 to 2 s,** and change the angle at every cut. Rotate through these angles:

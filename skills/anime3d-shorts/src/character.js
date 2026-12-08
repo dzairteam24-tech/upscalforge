@@ -56,6 +56,7 @@ export const EXPRESSIONS = {
   hurt:       { open: 0.35, angry: 0.3, brow: 0.6, mouth: 'hurt' },
   surprised:  { open: 1.12, iris: 0.72, brow: 0.7, mouth: 'o' },
   sad:        { open: 0.7, brow: 0.8, mouth: 'sad' },
+  talk:       { open: 1, brow: 0.15, mouth: 'o' },     // an open mouth for lip flaps during dialogue
 };
 
 function drawFace(spec, exprName) {

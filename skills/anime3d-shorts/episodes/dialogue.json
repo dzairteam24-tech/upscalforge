@@ -1,0 +1,227 @@
+{
+  "title": "Dialogue demo",
+  "world": {
+    "look": "day",
+    "seed": 11,
+    "props": "forest"
+  },
+  "grade": "warm",
+  "glow": 0.18,
+  "twos": true,
+  "cast": {
+    "hero": {
+      "character": "ren",
+      "at": [
+        -0.85,
+        0
+      ],
+      "face": 90,
+      "actions": [
+        {
+          "do": "idle",
+          "for": 3.3
+        },
+        {
+          "do": "talk",
+          "for": 2.6,
+          "expr": "calm"
+        },
+        {
+          "do": "idle",
+          "for": 2.1
+        },
+        {
+          "do": "talk",
+          "for": 2.6,
+          "expr": "smirk"
+        },
+        {
+          "do": "idle",
+          "for": 2.6
+        },
+        {
+          "do": "talk",
+          "for": 1.9,
+          "expr": "grin"
+        },
+        {
+          "do": "idle",
+          "for": 3.3
+        }
+      ],
+      "name": "رين"
+    },
+    "rival": {
+      "character": "aya",
+      "at": [
+        0.85,
+        0
+      ],
+      "face": -90,
+      "actions": [
+        {
+          "do": "idle",
+          "for": 0.7
+        },
+        {
+          "do": "talk",
+          "for": 2.4,
+          "expr": "smile"
+        },
+        {
+          "do": "idle",
+          "for": 3.1
+        },
+        {
+          "do": "talk",
+          "for": 1.6,
+          "expr": "surprised"
+        },
+        {
+          "do": "idle",
+          "for": 3.1
+        },
+        {
+          "do": "talk",
+          "for": 2.0,
+          "expr": "grin"
+        },
+        {
+          "do": "idle",
+          "for": 2.5
+        },
+        {
+          "do": "talk",
+          "for": 1.4,
+          "expr": "surprised"
+        },
+        {
+          "do": "idle",
+          "for": 1.6
+        }
+      ],
+      "name": "آيا"
+    }
+  },
+  "shots": [
+    {
+      "len": 0.7,
+      "s": 0,
+      "cam": "two",
+      "with": "rival",
+      "side": -1,
+      "dist": 6.2,
+      "height": 0.2,
+      "title": [
+        "سر التدريب",
+        "قصة قصيرة"
+      ]
+    },
+    {
+      "len": 2.6,
+      "cam": "ots",
+      "on": "hero",
+      "roll": 0,
+      "with": "rival",
+      "side": 1
+    },
+    {
+      "len": 2.9,
+      "cam": "ots",
+      "on": "rival",
+      "roll": 0,
+      "with": "hero",
+      "side": -1
+    },
+    {
+      "len": 1.8,
+      "cam": "face",
+      "on": "rival",
+      "roll": 0,
+      "angle": -25
+    },
+    {
+      "len": 2.9,
+      "cam": "ots",
+      "on": "rival",
+      "roll": 0,
+      "with": "hero",
+      "side": -1
+    },
+    {
+      "len": 2.3,
+      "cam": "two",
+      "on": "hero",
+      "roll": 0,
+      "with": "rival",
+      "side": -1,
+      "dist": 6.2
+    },
+    {
+      "len": 2.2,
+      "cam": "face",
+      "on": "hero",
+      "roll": 0,
+      "angle": 25
+    },
+    {
+      "len": 2.0,
+      "cam": "face",
+      "on": "rival",
+      "roll": 0,
+      "angle": -25
+    }
+  ],
+  "dialogue": [
+    {
+      "who": "rival",
+      "at": 0.7,
+      "for": 2.4,
+      "text": "رين! شفتك تتدرب من الصبح، وش السر؟",
+      "expr": "smile"
+    },
+    {
+      "who": "hero",
+      "at": 3.3,
+      "for": 2.6,
+      "text": "ما في سر... بس أعيد نفس الحركة مية مرة كل يوم",
+      "expr": "calm"
+    },
+    {
+      "who": "rival",
+      "at": 6.2,
+      "for": 1.6,
+      "text": "مية مرة؟! هذا ممل!",
+      "expr": "surprised"
+    },
+    {
+      "who": "hero",
+      "at": 8.0,
+      "for": 2.6,
+      "text": "ممل، بس بعد شهر صارت أسرع مرتين",
+      "expr": "smirk"
+    },
+    {
+      "who": "rival",
+      "at": 10.9,
+      "for": 2.0,
+      "text": "طيب، علمني من بكرة!",
+      "expr": "grin"
+    },
+    {
+      "who": "hero",
+      "at": 13.2,
+      "for": 1.9,
+      "text": "اتفقنا. الساعة ستة الصبح",
+      "expr": "grin"
+    },
+    {
+      "who": "rival",
+      "at": 15.4,
+      "for": 1.4,
+      "text": "...ستة؟!",
+      "expr": "surprised"
+    }
+  ],
+  "captions": []
+}
