@@ -124,7 +124,13 @@ Kid wardrobe and props (all procedural):
 - 3D brows, and a mouth/blush/freckles decal per expression (lip sync opens it);
 - chunky hair tufts.
 
-The whole episode then switches to soft lighting: image-based fill, a key light with soft shadows, ACES tone mapping and no ink lines. Zaki (`characters/zaki.json`) is the reference. It uses the same spec keys as the chibi style: `outfit.top/bottom/shoes`, `accessories` (cap, band, watch) and `face` (eyeSize, irisSize, eyeColor, browThick, marks).
+The whole episode then switches to soft lighting: image-based fill, a key light with soft shadows, ACES tone mapping and no ink lines. Add `body.render: "toon"` for the original anime3d-shorts look on the same body:
+- three-band `MeshToonMaterial` (90/170/255);
+- an ink hull on every part;
+- a two-band clean face;
+- cone-spike hair with a parted fringe.
+
+Zaki (`characters/zaki.json`) is the reference and uses it. It uses the same spec keys as the chibi style: `outfit.top/bottom/shoes`, `accessories` (cap, band, watch) and `face` (eyeSize, irisSize, eyeColor, browThick, marks).
 
 ### What makes a design read well (check every new character)
 - **Silhouette first:** at the `full` shot the outline alone should say who it is (hair shape, collar, scarf, weapon). Exaggerate one or two signature shapes.

@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { W, H, V3, clamp, lerp, ease, easeOut, back, DEG, rnd } from './util.js';
 import { buildCharacter, buildAccessories } from './character.js';
 import { buildVRMCharacter, vrmLights } from './vrm.js';
-import { buildSoftCharacter, softLights } from './soft.js';
+import { buildSoftCharacter, softLights, toonLights } from './soft.js';
 import { STYLE } from './toon.js';
 import { timeline, actorState, applyPose } from './motion.js';
 import { buildWorld, makeAura } from './world.js';
@@ -19,7 +19,8 @@ export function makeDirector(ep, specs, renderer, out) {
   const g = out.getContext('2d');
   const scene = new THREE.Scene();
   const cam = new THREE.PerspectiveCamera(40, W / H, 0.03, 900);
-  STYLE.soft = ep.style === 'soft' || Object.values(specs).some(sp => sp.body?.style === 'soft');
+  STYLE.soft = ep.style === 'soft' || Object.values(specs).some(sp => sp.body?.style === 'soft' && sp.body?.render !== 'toon');
+  const inkSoft = !STYLE.soft && Object.values(specs).some(sp => sp.body?.style === 'soft');
   const { look, dust } = buildWorld(scene, ep.world || {});
 
   // ---------------------------------------------------------------- cast
@@ -32,7 +33,7 @@ export function makeDirector(ep, specs, renderer, out) {
     cast[id] = { id, ch, holder, aura, segs: timeline(a), name: a.name || specs[id].name || id };
   }
   const ids = Object.keys(cast), first = ids[0];
-  const softSync = STYLE.soft ? softLights(scene, renderer) : null;
+  const softSync = STYLE.soft ? softLights(scene, renderer) : inkSoft ? toonLights(scene) : null;
   const syncLights = softSync ? () => softSync(tmpPose.get(first)?.anchors.hips || V3()) : Object.values(cast).some(c => c.ch.isVRM) ? vrmLights(scene) : () => {};
 
   // ---------------------------------------------------------------- shots and events
