@@ -1,13 +1,43 @@
 {
   "name": "Lina",
   "note": "House style: chunky big-head character for shorts and stories.",
-  "body": { "height": 1.25, "build": "child", "headScale": 1.85, "female": true, "skin": "#f2cba8", "muscles": 0.2 },
-  "face": { "eyes": "cute", "eyeSize": 1.45, "eyeColor": "#2a6a5a", "lashColor": "#140e10", "blush": true, "expression": "smile" },
-  "hair": { "style": "bob", "color": "#1c1a24", "highlight": "#5a5a78", "seed": 9 },
+  "body": {
+    "height": 1.15,
+    "headScale": 1.0,
+    "female": true,
+    "skin": "#f2cba8",
+    "muscles": 0.2,
+    "style": "chibi",
+    "hips": 0.85
+  },
+  "face": {
+    "eyes": "dot",
+    "eyeSize": 1.2,
+    "eyeColor": "#2a6a5a",
+    "lashColor": "#140e10",
+    "blush": true,
+    "expression": "smile",
+    "chin": 0.5,
+    "hairShadow": false
+  },
+  "hair": {
+    "style": "bob",
+    "color": "#1c1a24",
+    "highlight": "#5a5a78",
+    "seed": 9
+  },
   "outfit": {
-    "top": { "color": "#f06a5a", "sleeves": "short", "collar": "none" },
-    "bottom": { "color": "#2c3a6a", "type": "capri" },
-    "shoes": "#2c3a6a", "sole": "#f4f2ee"
+    "top": {
+      "color": "#f06a5a",
+      "sleeves": "short",
+      "collar": "none"
+    },
+    "bottom": {
+      "color": "#2c3a6a",
+      "type": "capri"
+    },
+    "shoes": "#2c3a6a",
+    "sole": "#f4f2ee"
   },
   "accessories": []
 }

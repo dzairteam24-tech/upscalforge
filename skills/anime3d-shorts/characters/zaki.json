@@ -1,13 +1,43 @@
 {
   "name": "Zaki",
   "note": "House style: chunky big-head character for shorts and stories.",
-  "body": { "height": 1.3, "build": "child", "headScale": 1.85, "skin": "#e9b98f", "muscles": 0.3 },
-  "face": { "eyes": "round", "eyeSize": 1.45, "eyeColor": "#5a3a22", "lashColor": "#1a1210", "browColor": "#3a2416", "browThick": 1.4, "expression": "smile" },
-  "hair": { "style": "short", "color": "#3a2416", "highlight": "#7a5a40", "seed": 4 },
+  "body": {
+    "height": 1.15,
+    "headScale": 1.0,
+    "skin": "#e9b98f",
+    "muscles": 0.3,
+    "style": "chibi"
+  },
+  "face": {
+    "eyes": "dot",
+    "eyeSize": 1.2,
+    "eyeColor": "#5a3a22",
+    "lashColor": "#1a1210",
+    "browColor": "#3a2416",
+    "browThick": 1.4,
+    "expression": "smile",
+    "chin": 0.5,
+    "hairShadow": false
+  },
+  "hair": {
+    "style": "short",
+    "color": "#3a2416",
+    "highlight": "#7a5a40",
+    "seed": 4
+  },
   "outfit": {
-    "top": { "color": "#2f9e8f", "sleeves": "long", "cuffs": "#f2efe8", "zip": "#f2efe8" },
-    "bottom": { "color": "#d9c9a8", "type": "pants" },
-    "shoes": "#f4f2ee", "sole": "#2a2a30"
+    "top": {
+      "color": "#2f9e8f",
+      "sleeves": "long",
+      "cuffs": "#f2efe8",
+      "zip": "#f2efe8"
+    },
+    "bottom": {
+      "color": "#d9c9a8",
+      "type": "pants"
+    },
+    "shoes": "#f4f2ee",
+    "sole": "#2a2a30"
   },
   "accessories": []
 }

@@ -23,6 +23,19 @@ export function measure(b = {}) {
   const k = { slim: 0.88, athletic: 1, muscular: 1.16, heavy: 1.3, child: 0.92 }[build] ?? 1;
   const female = !!b.female;
   const head = (b.headScale ?? 1) * h / 7.3;
+  if (b.style === 'chibi') { // house style: about 2.8 heads tall, short chunky limbs, round body
+    const hd = (b.headScale ?? 1) * h * 0.34, fat = b.chunk ?? 1;
+    return {
+      h, sc, k, build, head: hd, female, chibi: true,
+      legs: h * 0.29, thigh: h * 0.135, shin: h * 0.125, footH: h * 0.035,
+      spine: h * 0.075, chest: h * 0.115, neck: h * 0.03,
+      shoulderW: (b.shoulders ?? 1) * h * 0.115 * (female ? 0.92 : 1),
+      hipW: h * 0.062 * (b.hips ?? 1),
+      upperArm: h * 0.12, lowerArm: h * 0.1, hand: h * 0.075,
+      limbR: 0.05 * sc * k * 1.45 * fat,
+      muscle: b.muscles ?? 0.15,
+    };
+  }
   return {
     h, sc, k, build, head, female,
     legs: h * 0.5, thigh: h * 0.232, shin: h * 0.218, footH: h * 0.03,

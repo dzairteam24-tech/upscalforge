@@ -21,7 +21,7 @@ node render.mjs episodes/demo.json --sfx         # الفيديو مع أصوا�
 
 | المجلد | شنو فيه |
 |---|---|
-| `characters/` | الشخصيات: `ren` و `aya` (على موديلات VRM احترافية)، `kaito` و `yuki` (إجرائيين)، كلهم أصليين |
+| `characters/` | الشخصيات: `zaki` و `lina` (أسلوبنا الخاص، chibi)، `ren` و `aya` (على موديلات VRM احترافية)، `kaito` و `yuki` (إجرائيين)، كلهم أصليين |
 | `episodes/` | الحلقات: `demo` |
 | `src/` | المحرك |
 | `render.mjs` | الرندر |

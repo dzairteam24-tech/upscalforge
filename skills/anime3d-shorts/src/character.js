@@ -65,8 +65,8 @@ function drawFace(spec, exprName) {
   const style = F.eyes || 'round';
   const eyeCol = col(F.eyeColor || '#3d6fd6'), lash = css(F.lashColor || '#1b1416');
   const skinShade = css(skinShadeOf(spec));
-  const ES = F.eyeSize ?? 1.18, EW = ({ round: 178, sharp: 190, cute: 190, narrow: 190 }[style] ?? 178) * ES;
-  const EH = ({ round: 165, sharp: 112, cute: 190, narrow: 70 }[style] ?? 165) * ES;
+  const ES = F.eyeSize ?? 1.18, EW = ({ round: 178, sharp: 190, cute: 190, narrow: 190, dot: 170 }[style] ?? 178) * ES;
+  const EH = ({ round: 165, sharp: 112, cute: 190, narrow: 70, dot: 200 }[style] ?? 165) * ES;
   const ex = 0.37 * (F.eyeSpacing ?? 1), eth = 1.63 + (F.eyeHeight ?? 0);
   const ang = E.angry || 0, open = E.open ?? 1;
   g.lineCap = g.lineJoin = 'round';
@@ -95,6 +95,19 @@ function drawFace(spec, exprName) {
     if (open < 0.08 || E.happy) { // closed: a lash arc (happy = arch up)
       g.strokeStyle = lash; g.lineWidth = 15; g.beginPath(); g.moveTo(inner[0], cy + 6);
       g.quadraticCurveTo(cx, E.happy ? cy - EH * 0.38 : cy + EH * 0.2, outer[0], cy + (E.happy ? 10 : -4)); g.stroke();
+      continue;
+    }
+    if (style === 'dot') { // house style: one glossy oval per eye, two highlights, a thin lid line
+      const rx = EW * 0.36, ry = EH * 0.5 * Math.min(1, open), ey = cy + EH * 0.06 + ang * EH * 0.05;
+      const dk = eyeCol.clone().multiplyScalar(0.35);
+      const gr = g.createLinearGradient(0, ey - ry, 0, ey + ry); gr.addColorStop(0, css(dk)); gr.addColorStop(1, css(eyeCol));
+      g.fillStyle = gr; g.beginPath(); g.ellipse(cx, ey, rx, ry, 0, 0, 7); g.fill();
+      g.strokeStyle = lash; g.lineWidth = 9; g.stroke();
+      if (ang > 0.2) { g.fillStyle = css(skinShadeOf(spec)); g.beginPath(); g.moveTo(cx - rx * 1.3, ey - ry * 1.3); g.lineTo(cx + rx * 1.3, ey - ry * 1.3);
+        g.lineTo(cx + sx * rx * 1.3, ey - ry * (1.2 - ang)); g.lineTo(cx - sx * rx * 1.3, ey - ry * (0.2 + 0.4 * (1 - ang))); g.closePath();
+        g.fillStyle = css(spec.body?.skin || '#f3cfb3'); g.fill(); g.strokeStyle = lash; g.lineWidth = 9; g.beginPath(); g.moveTo(cx - sx * rx * 1.1, ey - ry * (0.2 + 0.4 * (1 - ang))); g.lineTo(cx + sx * rx * 1.1, ey - ry * (1.2 - ang)); g.stroke(); }
+      g.fillStyle = '#ffffff'; g.beginPath(); g.ellipse(cx - rx * 0.32, ey - ry * 0.4, rx * 0.34, ry * 0.26, -0.3, 0, 7); g.fill();
+      g.beginPath(); g.arc(cx + rx * 0.35, ey + ry * 0.35, rx * 0.14, 0, 7); g.fill();
       continue;
     }
     // eye white
@@ -131,13 +144,15 @@ function drawFace(spec, exprName) {
     // lower lash: a short line at the outer half
     g.strokeStyle = lash; g.lineWidth = 6; g.beginPath(); g.moveTo(cx + sx * EW * 0.1, botY + 3); g.quadraticCurveTo(cx + sx * EW * 0.38, botY, outer[0] - sx * 6, outer[1] + 22); g.stroke();
   }
-  // nose: a small shadow tick
+  // nose: a small shadow tick (none in the house style)
+  if (F.nose !== false && style !== 'dot') {
   g.fillStyle = skinShade; g.globalAlpha = 0.7; g.beginPath(); g.moveTo(fx(0.01), fy(1.78)); g.lineTo(fx(0.05), fy(1.93)); g.lineTo(fx(0.0), fy(1.94)); g.closePath(); g.fill(); g.globalAlpha = 1;
   g.strokeStyle = skinShade; g.lineWidth = 7; g.beginPath(); g.moveTo(fx(0.012), fy(1.9)); g.lineTo(fx(-0.016), fy(1.945)); g.stroke();
   g.fillStyle = 'rgba(255,255,255,.7)'; g.beginPath(); g.arc(fx(-0.004), fy(1.9), 5, 0, 7); g.fill();
+  }
   // mouth
   const my = fy(2.1 + (F.mouthHeight ?? 0)), mx = fx(0), mw = 105 * (F.mouthWidth ?? 1);
-  g.save(); g.translate(mx, my); g.scale(1.5, 1.5); g.translate(-mx, -my);
+  const msc = F.mouthScale ?? (style === 'dot' ? 1.15 : 1.5); g.save(); g.translate(mx, my); g.scale(msc, msc); g.translate(-mx, -my);
   g.strokeStyle = '#3a1a1c'; g.lineWidth = 8; g.fillStyle = '#7a2630';
   const m = E.mouth;
   if (m === 'line') { g.beginPath(); g.moveTo(mx - mw * 0.5, my); g.quadraticCurveTo(mx, my + 6, mx + mw * 0.5, my - 2); g.stroke(); }
@@ -350,18 +365,18 @@ export function buildCharacter(spec) {
   // head: anime shape + ears + face decal
   const R = d.head / 2.16, C = V3(0, R * 0.95, R * 0.04);
   const head = B.head;
-  const headSkin = toon(skinC, { shade: skin.uniforms.uShade.value, band: -0.8 });
+  const headSkin = toon(skinC, { shade: skin.uniforms.uShade.value, band: d.chibi ? -1.6 : -0.8 }); // house style: no shadow across the face
   const hm = inked(headGeo(R, spec.face?.chin ?? 1), headSkin, 2.2); hm.position.copy(C); head.add(hm);
-  for (const s of [-1, 1]) { const e = new THREE.SphereGeometry(1, 12, 10); e.scale(R * 0.12, R * 0.22, R * 0.09);
+  if (!d.chibi) for (const s of [-1, 1]) { const e = new THREE.SphereGeometry(1, 12, 10); e.scale(R * 0.12, R * 0.22, R * 0.09);
     const em = inked(e, headSkin, 1.6); em.position.copy(C).add(V3(s * R * 0.9, -R * 0.08, -R * 0.08)); em.rotation.y = s * 0.5; head.add(em); }
   const faceGeo = headGeo(R * 1.004, spec.face?.chin ?? 1, 48, 40, Math.PI / 2 - PHI_SPAN / 2, PHI_SPAN, TH0, TH_SPAN);
-  const faceTex = {}; const faceMat = toon('#ffffff', { map: null, transparent: true, band: -0.8, polygonOffset: true, depthWrite: false });
+  const faceTex = {}; const faceMat = toon('#ffffff', { map: null, transparent: true, band: d.chibi ? -1.6 : -0.8, polygonOffset: true, depthWrite: false });
   const face = new THREE.Mesh(faceGeo, faceMat); face.position.copy(C); face.renderOrder = 2; head.add(face);
   const setExpression = name => { if (!faceTex[name]) faceTex[name] = drawFace(spec, name); faceMat.uniforms.uMap.value = faceTex[name]; faceMat.uniforms.uHasMap.value = 1; };
   setExpression(spec.face?.expression || 'neutral');
 
   const ch = { ...rig, spec, headC: C, headR: R, setExpression, setFist: body.setFist };
-  buildHair(spec, head, C, R);
+  buildHair(spec, head, C, d.chibi ? R * 1.07 : R); // big round heads: keep side locks outside the cheeks
   const tails = buildAccessories(spec, ch);
   rig.root.traverse(o => { o.frustumCulled = false; });
 

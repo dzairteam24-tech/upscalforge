@@ -92,6 +92,17 @@ Every field is optional. Colours are `"#rrggbb"`.
   - `fringe: true` lays strands over the forehead. `mirror: true` copies them to the other side.
   - Start from a preset in `src/character.js` (`HAIR`).
 
+### House style (`"style": "chibi"`): our own look for shorts and stories
+
+Not anime: about 2.8 heads tall, a big round head, short chunky limbs, simple glossy oval eyes, no nose, a small
+mouth and an evenly lit face. All in code (no outside tools or models).
+```jsonc
+"body": { "style": "chibi", "height": 1.15, "headScale": 1, "chunk": 1, "female": false, "hips": 1, "skin": "#e9b98f" },
+"face": { "eyes": "dot", "eyeSize": 1.2, "eyeColor": "#5a3a22", "chin": 0.5, "hairShadow": false, "blush": true }
+```
+`characters/zaki.json` and `characters/lina.json` are the reference pair; `episodes/house_dialogue.json` shows them
+talking. Every motion clip works (pose offsets scale with leg length); close-ups back off for the big head.
+
 ### What makes a design read well (check every new character)
 - **Silhouette first:** at the `full` shot the outline alone should say who it is (hair shape, collar, scarf, weapon). Exaggerate one or two signature shapes.
 - **Shonen male:** a V torso (`build: athletic` or `muscular`, `shoulders` 1 to 1.1), long legs; the defaults do this. **Female:** `female: true` (narrower shoulders and waist, wider hips); `eyes: cute`, `blush: true`.

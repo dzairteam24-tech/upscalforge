@@ -77,8 +77,9 @@ export function makeDirector(ep, specs, renderer, out) {
     const root = V3(st.x, st.y, st.z), side = sh.side ?? -1, push = sh.push ?? 0.08, e = ease(u);
     const other = sh.with ? tmpPose.get(sh.with) : null;
     const orbitPos = (tgt, angDeg, dist, h, camY) => { const an = angDeg * DEG; const p = tgt.clone().addScaledVector(F, Math.cos(an) * dist).addScaledVector(L, side * Math.sin(an) * dist); p.y = camY ?? tgt.y + h; return p; };
+    const hs = Math.max(1, (c.ch.headR || 0.11) / 0.11); // big heads (house style) need the close-ups further back
     const P = { // name: [target, angle, dist, height, fov, camY]
-      eyes: () => [A.eyes, 22, 0.5, 0, 26], face: () => [A.head, 28, 0.95, 0.03, 30],
+      eyes: () => [A.eyes, 22, 0.5 * hs, 0, 26], face: () => [A.head, 28, 0.95 * hs, 0.03, 30],
       medium: () => [A.chest.clone().add(V3(0, 0.12, 0)), 35, 2.0, 0.06, 36], full: () => [A.hips.clone().add(V3(0, 0.12, 0)), 35, 4.3, 0, 40],
       lowWide: () => [A.chest, 22, 3.3, 0, 54, 0.3], wide: () => [A.hips, 40, 12, 0, 40, 4],
       side: () => [A.hips.clone().addScaledVector(F, sh.lead ?? 0.8), 90, 4.6, 0, 42],
