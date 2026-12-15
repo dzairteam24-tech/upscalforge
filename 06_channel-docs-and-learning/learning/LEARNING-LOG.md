@@ -1,0 +1,45 @@
+# Learning log («شغّل مخك» design self-study)
+
+Nightly study session: scheduled task `nightly-design-study` (01:00 local, ~3 h). Latest report: `latest-report.md`.
+
+## 2026-12-13 — Visual hierarchy (DesignSpo, «The Beginner's Guide to Visual Hierarchy», transcript only)
+- Learned: 5 rules (hierarchy leads the eye; few things come first; no hierarchy without contrast; uniformity gives structure; composition on a familiar path) and 10 contrast levers ranked motion > task info > empty space > faces > colour > size > weight > imagery > extra element > misalignment. Arabic = right-to-left reading path.
+- Saved: new skill `~/.claude/skills/scene-visual-hierarchy` (rules, per-beat primacy plan, `scripts/squint.py` heat-map check).
+- Practised on `v6_lock`: squint check showed the yellow mascot face winning the eye during the timer (faces + saturation levers). Fix in `engine/Mascot.tsx`: smaller (150→128 on 9:16) and muted (saturate 0.55, brightness 0.84) while thinking; full colour only for reactions after the answer. After: the eye lands on the pins and keys.
+- Same day, colour skill pass on `v6_lock`: floor gold bars muted to brass (one saturated area), key pins darker amber vs light driver pins, dark outline under the shear line (greyscale separation).
+
+## 2026-12-13 (night) — Matchsticks: real proportions + "move one stick" motion (owner topic, next-topic.md → DONE)
+- Sources: Swedish Match product spec (household splint 47 × 2.25 mm ≈ 21:1, https://swedishmatchindustries.com/products/matches); Disney principles in UI motion — anticipation, arcs, overshoot/settle, shadows lag the object (Creative Bloq beginner's guide to interface animation; Dribbble "Disney principles of animation in UI interactions"; PremiumBeat on easing/anticipation/follow-through).
+- Rules added: `illustration-style` (new section "Real-object props": proportions, heads inside their joint, world-space shadow direction, hand-placed jitter limits, no particles on a flat-lay hero, reserved hero colour); `motion-art-direction` (new "Pick-and-place move" timing table); `scene-visual-hierarchy` (squint.py detail-density term + window/sky contrast trap); `scene-color-harmony` (palette_check.py "hero twin" FAIL; opaque surfaces only).
+- Fixed in engine (`remotion/saudi/v6/matchsticks.tsx`): vertical sticks cast shadows left while horizontal ones cast down-right → shadow offset now a world direction; heads no longer overhang into the joint (corner heads stopped merging); deterministic hand-placed jitter + ±4 % wood tone; new `stickMovePose()` + `move` prop on `MatchEquationMat` (press → lift → arc → set down → one settle; soft green glow only after landing).
+- Fixed in worlds (`worldsA.tsx`): workshop sunset window was the squint winner and a hero twin → dusk tones, sun/glow lowered; tan shaving prop muted; motes kept in the air above the mat. Lab flask liquid was mint (hue 164°, = success green 160°) with moving bubbles → neutral slate, calmer bubbles.
+- Tried and refined: hero-twin check first flagged the vault's warm key-light glow (#F2BA72 at 0.18) — that is intended light, so the rule now covers opaque surfaces only; approved v6_lock untouched.
+- Stills: `docs/learning/stills/2026-12-13/`. Gates: validate-rules OK, tsc OK, vitest 44/44.
+
+## 2026-12-13 (evening) — Arabic narration voice (فصحى) deep pass (next-topic.md → DONE)
+- Sources: Arabic makharij/sifat references (tafkheem creep, clean qalqala on قطب جد without trailing vowel, ر tafkheem/tarqeeq) and Arabic voice-over delivery rules (waqf/wasl boundaries, semantic stress, rising/falling/level intonation, pre-reveal sakt).
+- Audited all 16 existing v6 takes (`v6_pipes`, `v6_lock`, `v6_match_swap`) with ZERO Fish credit spent: `asr_check.py` = 16/16 at 100% accuracy (flagged 2 dense lines >10 letters/s and 1 tight 0.03s tail on `v6_lock/step1`); `voice_metrics.py` confirmed systematic `noisy-floor` (16/16) and `muffled` (15/16) across all v6 takes on the current voice, reinforcing the switch to `rajul_fasih` pending owner ear approval.
+- Upgraded `~/.claude/skills/arabic-voice-diction/SKILL.md` (tafkheem creep, clean qalqala, ر rule, stem-vowelled homographs, waqf/wasl comma rule, intonation/sakt, tail ≥ 0.08s) and `scripts/diction_lint.py` (fixed 13 false tashkeel warnings + rounding bug; fixed manqus detector so `كوبٍ` passes and `ثَوانٍ`/`لِتَحَدٍّ` are caught; stem-level homograph check catching `عودًا`/`العودَ`/`وَعودُ`; automatic sun-letter shadda check excluding Form VIII `التـ`; expanded COUNTED + 11–19 compound numbers + proclitic numbers; blocked S1 `(tag)` cues and broken waqf commas). Verified on all `v6_*.json`, `test-lines.json`, and 10 edge-case assertions.
+
+## 2026-12-13 (late evening) — Arabic display typography + Lab bench fix (next-topic.md → DONE)
+- Studied Arabic display typography for 9:16/16:9 video titles and thumbnails: strictly `letter-spacing: 0`, Arabic-safe leading `≥ 1.3` (dots/tashkeel + descenders), layered soft shadows instead of counter-choking inner strokes, `lang="ar"`, `text-wrap: balance`, and `tabular-nums` on timers.
+- Visual inspection caught 3 real bugs: (1) in `short_23.jpg` cover, `يُّ` dots poked below the rule pill rim and shadda touched the top rim; (2) in `lab_16x9.png`, headline diacritics nearly touched the rule pill above; (3) `LabWorld` counter (`#B9C0CC → #8C95A4`) + white microscope tube (`#E6ECEF`) stole luminance and washed out the glass cups.
+- Fixed in `remotion/saudi/v6/Cover.tsx` (optical pill padding `12px 34px 18px`, `lineHeight: 1.35`, headline `lineHeight: 1.3`, `textWrap: "balance"`, dual soft depth shadow, `lang="ar"`), `remotion/saudi/v6/ui.tsx` (`lineHeight` 1.32/1.38/1.3, wider header gap, `tabular-nums` on `RingTimer`), `remotion/saudi/v6/worldsA.tsx` (`lbTop` `#4B5668 → #353F50`, muted rim & microscope `#6B788A`), and `docs/ART-DIRECTION-v6.md`.
+- Verified stills: `docs/learning/stills/2026-12-13/{cover_typo_after_short23,lab_table_after_16x9}.png`. Gates: validate-rules OK, tsc OK, vitest 51/51. Approved finals untouched.
+
+## 2026-12-13 (night pass 2) — Visual hierarchy audit of remaining 5 v6 worlds (next-topic.md → DONE)
+- Audited `observatory`, `library`, `market`, `gorge`, and `courtyard` style frames with `squint.py` + direct visual review.
+- Fixed every competing background element in `worldsA.tsx` / `worldsB.tsx`: removed hero-twin gold books/globe brass in Observatory; dimmed/lowered moon behind top pill + muted white candle/quill in Library; dimmed sun behind right scale pan + removed middle lantern behind headline + muted gold rug stripes/diamonds in Market (`squint` moved from sun `y=0.33` to right pan `y=0.42`); dimmed canyon sun in Gorge (`squint` moved from sun `y=0.23` to lantern/bridge `y=0.44`); softened top torches & banner emblems in Courtyard.
+- All 8 v6 worlds now share cohesive visual hierarchy with zero hero-twin background props; approved `v6_lock` and finals untouched. Verified stills in `docs/learning/stills/2026-12-13/{observatory,library,market,gorge,courtyard}_after_16x9.png`. Gates: validate-rules OK, tsc OK, vitest 51/51.
+
+## 2026-12-13 (night pass 3) — v6 Foley & audio mix clarity (next-topic.md → DONE)
+- Measured all v6 SFX + final MP4 loudness (`short_22` −14.4 LUFS / LRA 15.6, `short_23` −14.1 LUFS / LRA 15.9).
+- Upgraded `scripts/make-sfx-v6.py` (DC removal + 2 ms anti-click edge ramp → `edge=0.0000` across all 12 WAVs; reduced 1–4 kHz voice-band masking on sustained water/trickle SFX; added 6 tactile non-water Foley WAVs: `wood_pick`, `wood_place`, `pin_click`, `lock_open`, `coin_clink`, `rope_creak`, zero whooshes).
+- Added smooth voice-aware Foley ducking (−4 dB / 0.12 s ramp during voice beats) in `remotion/saudi/v6/engine/PuzzleScene.tsx` and two-pass linear EBU R128 mastering (`highpass=f=70` + `linear=true`) in `scripts/render-v6.sh`. Gates: validate-rules OK, tsc OK, vitest 51/51.
+
+
+## 2026-12-13 (pass 4) — Direct Ear-Audit & Tactile Studio Audio Direction (owner feedback: current SFX annoying)
+- Audited 9 core WAVs directly by ear (`v2/tick_mech`, `v2/ding_pro`, `v6/door_creak`, `v6/clock_gears`, `v6/water_fill`, `v6/wood_pick`, `v6/page_turn`, `v6/coin_clink`, `v6/grain_pour`). Root cause confirmed: previous pass checked math metrics only (`DC=0`, `LUFS=-14`), while raw `np.sin()` partials + 1st-order RC white noise sound like Atari laser blips, moaning synths, TV static, and harsh metallic snaps.
+- Researched non-fatiguing motion-design sound principles (Kurzgesagt / TED-Ed / Google Design) + CC0 Public Domain Foley packs (Kenney.nl CC0, Freesound CC0, Sonniss GDC).
+- Created `docs/SOUND-DIRECTION-v6.md` (6 rules: real CC0 acoustic Foley first, unified warmth mastering chain with 85 Hz HPF + −3.5 dB 3 kHz dip + 8–9 kHz LPF + cushioned 2–4 ms transients, subtle shared room reflection ≤ 14%, subdued mix hierarchy 12–18 dB under narrator, apex sync, mandatory ear-audit gate) and upgraded `.claude/skills/sound-editor/SKILL.md`.
+- Reordered `NEXT-STEPS.md` per owner direction: Sound Overhaul (`4B–4C`) → Brand Identity v6 (`5A–5C`) → First Long Episode (`6`) → Publishing (`7`).

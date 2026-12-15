@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>دليل وبرومبتات الإنترو والنهاية — قناة شغّل مخك</title>
+  <style>
+    :root {
+      --bg: #081c26;
+      --bg2: #0e2f3f;
+      --card: #102a38;
+      --border: #214e63;
+      --gold: #ffb938;
+      --mint: #5cffb4;
+      --coral: #ff5a4e;
+      --ivory: #faf6eb;
+      --muted: #9ec0cf;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      background: radial-gradient(circle at top center, #134459 0%, var(--bg) 62%);
+      color: var(--ivory);
+      line-height: 1.7;
+      padding: 28px 18px 64px;
+    }
+    .wrap { max-width: 960px; margin: 0 auto; }
+    .hero {
+      background: linear-gradient(135deg, rgba(255, 185, 56, 0.14), rgba(16, 42, 56, 0.92));
+      border: 1.5px solid rgba(255, 185, 56, 0.45);
+      border-radius: 22px;
+      padding: 26px 28px;
+      margin-bottom: 22px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(92, 255, 180, 0.14);
+      border: 1px solid rgba(92, 255, 180, 0.5);
+      color: var(--mint);
+      font-size: 13px;
+      font-weight: 800;
+      padding: 4px 14px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    h1 { margin: 0 0 8px; font-size: 28px; color: var(--gold); }
+    h2 { margin: 0 0 14px; font-size: 20px; color: var(--gold); display: flex; align-items: center; gap: 8px; }
+    h3 { margin: 0 0 8px; font-size: 16.5px; color: var(--ivory); }
+    p { margin: 0 0 10px; color: #dbe9f0; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-bottom: 20px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px 22px;
+      margin-bottom: 18px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+    }
+    .verdict-no { border-right: 5px solid var(--coral); }
+    .verdict-yes { border-right: 5px solid var(--mint); }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 14.5px; }
+    th, td { padding: 11px 14px; border-bottom: 1px solid var(--border); text-align: right; }
+    th { color: var(--gold); background: rgba(8, 28, 38, 0.6); font-weight: 800; }
+    tr:last-child td { border-bottom: none; }
+
+    .prompt-box {
+      background: #07151d;
+      border: 1.5px solid #24576e;
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin: 12px 0 16px;
+      position: relative;
+    }
+    .prompt-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .pill-time {
+      background: rgba(255, 185, 56, 0.16);
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      padding: 3px 11px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+    pre {
+      margin: 0;
+      direction: ltr;
+      text-align: left;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: #e6f6ff;
+      background: rgba(255, 255, 255, 0.03);
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .neg {
+      margin-top: 10px;
+      direction: ltr;
+      text-align: left;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 12.5px;
+      color: #ffb4ad;
+      background: rgba(255, 90, 78, 0.08);
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 90, 78, 0.25);
+    }
+    .btn {
+      background: linear-gradient(135deg, #ffb938, #e69516);
+      color: #0b1620;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 16px;
+      font-weight: 900;
+      font-size: 13.5px;
+      cursor: pointer;
+      transition: transform 0.12s, filter 0.12s;
+    }
+    .btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .btn.copied { background: var(--mint); color: #062418; }
+
+    .tip {
+      background: rgba(255, 185, 56, 0.1);
+      border: 1px solid rgba(255, 185, 56, 0.4);
+      border-radius: 12px;
+      padding: 13px 16px;
+      font-size: 14px;
+      color: #ffe9b8;
+      margin-top: 10px;
+    }
+
+    /* 16:9 Visual Safe-Zone Diagram */
+    .stage-16-9 {
+      aspect-ratio: 16 / 9;
+      width: 100%;
+      background: linear-gradient(135deg, #0c3544 0%, #145366 55%, #092430 100%);
+      border: 2px solid var(--gold);
+      border-radius: 16px;
+      position: relative;
+      overflow: hidden;
+      margin-top: 14px;
+    }
+    .es-video {
+      position: absolute;
+      left: 7%;
+      top: 28%;
+      width: 34%;
+      height: 36%;
+      border: 2.5px dashed var(--gold);
+      border-radius: 14px;
+      background: rgba(7, 21, 29, 0.55);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 10px;
+      font-size: 13px;
+      color: var(--gold);
+      font-weight: 800;
+    }
+    .es-sub {
+      position: absolute;
+      left: 47%;
+      top: 34%;
+      width: 14%;
+      aspect-ratio: 1 / 1;
+      border: 2.5px dashed var(--mint);
+      border-radius: 50%;
+      background: rgba(16, 185, 129, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 12px;
+      color: var(--mint);
+      font-weight: 800;
+    }
+    .es-score {
+      position: absolute;
+      right: 6%;
+      top: 20%;
+      width: 31%;
+      height: 58%;
+      border: 2px solid rgba(255, 185, 56, 0.65);
+      border-radius: 16px;
+      background: rgba(7, 21, 29, 0.78);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 12px;
+      font-size: 13.5px;
+      color: var(--ivory);
+      font-weight: 800;
+    }
+    .es-logo {
+      position: absolute;
+      right: 3%;
+      top: 5%;
+      background: rgba(7, 21, 29, 0.75);
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      font-size: 12px;
+      font-weight: 900;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+    .swatches { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+    .sw {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: #07151d;
+      border: 1px solid var(--border);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-family: Consolas, monospace;
+    }
+    .dot { width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.35); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <span class="badge">هوية 2D Vector (Kurzgesagt / TED-Ed) · شغّل مخك</span>
+      <h1>🎬 دليل وبرومبتات الإنترو والنهاية لقناة «شغّل مخك»</h1>
+      <p>القرار المبني على دراسات الاحتفاظ في يوتيوب (2025–2026) + المدة الدقيقة بالثانية + البرومبتات الجاهزة للنسخ المباشر بدون تشويه للحروف العربية.</p>
+      <div class="swatches">
+        <span class="sw"><span class="dot" style="background:#0C3544"></span>#0C3544 Deep Teal</span>
+        <span class="sw"><span class="dot" style="background:#145366"></span>#145366 Observatory</span>
+        <span class="sw"><span class="dot" style="background:#FFB938"></span>#FFB938 Warm Gold</span>
+        <span class="sw"><span class="dot" style="background:#5CFFB4"></span>#5CFFB4 Solved Mint</span>
+        <span class="sw"><span class="dot" style="background:#FAF6EB"></span>#FAF6EB Ivory</span>
+      </div>
+    </div>
+
+    <!-- 1. Strategic Verdict -->
+    <div class="grid-2">
+      <div class="card verdict-no">
+        <h3>❌ الإنترو في الثانية 0:00 — ممنوع!</h3>
+        <p>إظهار شعار القناة لمدة 5–8 ثوانٍ في بداية الفيديو يُفقدك <strong>20% إلى 35% من المشاهدين فوراً</strong> قبل أن يبدأ التحدي الأول.</p>
+        <p><strong>البديل المليوني:</strong> نبدأ مباشرةً بالخطّاف في <code>0:00</code>، ثم نضع <strong>ومضة هوية خاطفة (Micro-Stinger) مدتها 2.0 – 2.5 ثانية فقط</strong> بعد طرح التحدي الأول (في الفيديوهات الطويلة فقط — وممنوع تماماً في الشورتات!).</p>
+      </div>
+      <div class="card verdict-yes">
+        <h3>✅ النهاية (Outro / End-Screen) — نعم في الطويل فقط!</h3>
+        <p>مهمة جداً لرفع <strong>وقت الجلسة (Session Time)</strong> وتحويل المشاهد من حلقة لأخرى عبر بطاقات شاشة النهاية في يوتيوب.</p>
+        <p><strong>المدة المثالية:</strong> <strong>8 إلى 10 ثوانٍ فقط</strong> (آخر 8–10 ثوانٍ من الحلقة الطويلة، بينما يُعرض تقييم النقاط على اليمين وتبقى المنطقة اليسرى مفتوحة لبطاقة الفيديو التالي + زر الاشتراك).</p>
+      </div>
+    </div>
+
+    <!-- 2. Exact Specs Table -->
+    <div class="card">
+      <h2>⏱️ المواصفات والمدد الدقيقة بالثانية</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>العنصر</th>
+            <th>المدة المثالية</th>
+            <th>أين يُستخدم؟</th>
+            <th>المقاس والإطارات</th>
+            <th>الصوت الموصى به</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>ومضة الهوية (Logo Stinger)</strong></td>
+            <td><strong>2.0 – 2.5 ثانية</strong> (الحد الأقصى 3 ث)</td>
+            <td>الفيديوهات الطويلة فقط (بعد الخطّاف، وليس في 0:00)</td>
+            <td>1920×1080 · 16:9 · 30fps</td>
+            <td>نقرة مصباح + رنة ذهبية ناعمة (بدون Whoosh!)</td>
+          </tr>
+          <tr>
+            <td><strong>نهاية شاشة النهاية (Outro)</strong></td>
+            <td><strong>8 – 10 ثوانٍ</strong></td>
+            <td>الفيديوهات الطويلة فقط (آخر 10 ثوانٍ)</td>
+            <td>1920×1080 · 16:9 · 30fps</td>
+            <td>خلفية موسيقية دافئة هادئة + جملة CTA قصيرة</td>
+          </tr>
+          <tr>
+            <td><strong>الشورتات وتيك توك (9:16)</strong></td>
+            <td><strong>0 ثانية (بلا إنترو ولا نهاية)</strong></td>
+            <td>الشورت يبدأ بالتحدي في 0:00 وينتهي فوراً بعد سؤال التعليقات</td>
+            <td>1080×1920 · 9:16 · 30fps</td>
+            <td>مباشر بدون فواصل للحفاظ على احتفاظ +75%</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="tip">
+        💡 <strong>سرّ ذهبي للحروف العربية عند التوليد بالذكاء الاصطناعي:</strong> مولّدات الفيديو تشوّه الخط العربي غالباً في وضع <em>Text-to-Video</em>. الأفضل دائماً استخدام وضع <strong>Image-to-Video (End Frame / Reference Image)</strong> ورفع شعار قناتنا الشفاف الموجود في:<br>
+        <code>4-المحرك/public/brand/v4/logo-transparent-1024.png</code>
+      </div>
+    </div>
+
+    <!-- 3. Prompt 1: Image-to-Video Intro Stinger (Recommended!) -->
+    <div class="card">
+      <h2>⚡ البرومبت 1 (الأفضل — Image-to-Video مع الشعار الحقيقي)</h2>
+      <p>ارفع صورة الشعار <code>logo-transparent-1024.png</code> كـ <strong>End Frame (الإطار الأخير)</strong> واضبط المدة على <strong>2.5s – 3s</strong>:</p>
+      <div class="prompt-box">
+        <div class="prompt-head">
+          <span class="pill-time">⏱️ 2.5 ثانية · 16:9 · Image-to-Video</span>
+          <button class="btn" onclick="copyText('p1', this)">📋 نسخ البرومبت</button>
+        </div>
+        <pre id="p1">Clean modern 2D vector motion graphics logo stinger in Kurzgesagt and TED-Ed flat editorial illustration style, 16:9 widescreen. Background is a rich deep observatory teal gradient (#0C3544 to #145366) with subtle floating warm gold dust motes. At 0.0s, a single warm golden geometric spark orb flashes in the center, radiating crisp interlocking golden brass gears and minimalist glowing lightbulb filaments in smooth snappy easing. By 1.2s, the golden geometric sparks smoothly assemble and reveal the exact uploaded Arabic logo cleanly centered on screen with a soft mint-emerald (#5CFFB4) and warm gold (#FFB938) halo pulse. Crisp flat vector shapes, razor-sharp edges, warm studio rim lighting, broadcast quality, zero blur, zero distortion of the logo typography. Smooth gentle settle hold from 1.6s to 2.5s.</pre>
+        <div class="neg"><strong>Negative Prompt:</strong> photorealistic, 3D plastic, neon cyberpunk, dark black void, messy text, extra random letters, gibberish Arabic, watermark, blurry, shaky camera, lens flare overload, cheap stock template, human faces.</div>
+      </div>
+    </div>
+
+    <!-- 4. Prompt 2: Text-to-Video Pure Icon Intro (No text distortion risk!) -->
+    <div class="card">
+      <h2>💡 البرومبت 2 (Text-to-Video — أيقونة المصباح بدون نص، ثم نركّب الاسم فوقه بنقاء 100%)</h2>
+      <p>استخدم هذا البرومبت إذا أردت توليد حركة خلفية ومصباح ذكي نقية تماماً بدون أي نص، ثم ندمج شعار «شغّل مخك» فوقها بدقة فيكتور 100% داخل Remotion:</p>
+      <div class="prompt-box">
+        <div class="prompt-head">
+          <span class="pill-time">⏱️ 2.5 – 3 ثوانٍ · 16:9 · Text-to-Video</span>
+          <button class="btn" onclick="copyText('p2', this)">📋 نسخ البرومبت</button>
+        </div>
+        <pre id="p2">Minimalist luxury 2D flat vector animation in Kurzgesagt and TED-Ed editorial illustration style, 16:9 aspect ratio, 30fps. Deep warm observatory teal backdrop (#0C3544 to #165C70) with soft radial warm spotlight in the center and delicate floating gold particles. A sleek stylized golden lightbulb icon with tiny interlocking brass clockwork gears inside pops into the center with crisp spring physics, illuminates brightly with warm amber gold (#FFB938) and fresh emerald mint (#5CFFB4) geometric spark rays expanding symmetrically outward, then gently settles into a clean balanced glowing emblem. Pure flat vector shapes, subtle paper grain texture, clean crisp outlines, zero text, zero letters, ultra-clean broadcast television branding aesthetic.</pre>
+        <div class="neg"><strong>Negative Prompt:</strong> any text, letters, words, Arabic calligraphy, numbers, watermark, 3D CGI, glossy plastic, dark pitch black background, realistic photography, human hands, cluttered background.</div>
+      </div>
+    </div>
+
+    <!-- 5. Prompt 3: 10s Outro / End-Screen Background -->
+    <div class="card">
+      <h2>🏆 البرومبت 3 — خلفية النهاية الآمنة لشاشة نهاية يوتيوب (Outro · 8–10 ثوانٍ)</h2>
+      <p>خلفية هادئة ومتناسقة تماماً مع هوية حلقاتنا `world2d/`، مصممة لتبقى ثابتة ومريحة بينما تظهر بطاقات يوتيوب فوقها:</p>
+      <div class="prompt-box">
+        <div class="prompt-head">
+          <span class="pill-time">⏱️ 8 – 10 ثوانٍ · 16:9 · Seamless Loop</span>
+          <button class="btn" onclick="copyText('p3', this)">📋 نسخ البرومبت</button>
+        </div>
+        <pre id="p3">Calm seamless looping 2D illustrated background animation in Kurzgesagt and TED-Ed flat editorial style, 16:9 widescreen, designed as a clean YouTube end-screen canvas. Deep rich observatory teal gradient background (#0C3544 to #145366) with a subtle dark warm walnut desk horizon along the very bottom edge. Delicate golden dust motes (#FFB938) and soft emerald light sparks (#5CFFB4) drift slowly upward across the scene. Very subtle geometric constellation lines and faint brass compass arcs rotate imperceptibly in the far background. The middle-left and middle-right areas remain wide open, uncluttered, and low-contrast so interactive YouTube video cards and subscribe overlays stay 100% legible. Flat vector shading, gentle breathing ambient glow, zero text, zero logos, zero sudden motion.</pre>
+        <div class="neg"><strong>Negative Prompt:</strong> text, buttons, subscribe icons, arrows, logos, busy center clutter, flashing lights, fast camera movement, 3D realistic, human faces, harsh neon colors, pure black void.</div>
+      </div>
+
+      <h3>📐 مخطط المنطقة الآمنة لشاشة النهاية (16:9 YouTube End-Screen)</h3>
+      <div class="stage-16-9">
+        <div class="es-logo">💡 شغّل مخك</div>
+        <div class="es-video">
+          <span>🎬 بطاقة الفيديو التالي</span>
+          <small style="color:#dbe9f0;font-weight:400;margin-top:4px;">(يضيفها يوتيوب ستوديو تلقائياً)</small>
+        </div>
+        <div class="es-sub">🔔<br>زر الاشتراك</div>
+        <div class="es-score">
+          <span style="color:var(--gold);margin-bottom:6px;">🏆 بطاقة النتيجة</span>
+          <small style="font-weight:400;color:#dbe9f0;">تُعرض هنا نقاط المشاهد<br>(مثلاً 7–8 / 8 عين الصقر)<br>مع دعوة للتعليق 👇</small>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function copyText(id, btn) {
+      const txt = document.getElementById(id).innerText;
+      navigator.clipboard.writeText(txt).then(() => {
+        const prev = btn.textContent;
+        btn.textContent = "✅ تم النسخ!";
+        btn.classList.add("copied");
+        setTimeout(() => {
+          btn.textContent = prev;
+          btn.classList.remove("copied");
+        }, 1800);
+      });
+    }
+  </script>
+</body>
+</html>
