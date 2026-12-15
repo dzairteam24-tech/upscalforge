@@ -1,0 +1,2 @@
+- [Autonomous session chain](autonomous-session-chain.md) — auto-start next session, self-review frames, sonnet=writing/opus=code
+- [Never ask, always fix](never-ask-always-fix.md) — no 'fix it?' buttons; review all shots, fix, make rules, delete dead code

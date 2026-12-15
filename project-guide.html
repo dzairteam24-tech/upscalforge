@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ordinary Ages V3 — شرح المشروع الكامل</title>
+<style>
+  :root{--ink:#2a2418;--paper:#f6f1e6;--card:#fffdf8;--line:#ddd2bc;--accent:#8a5a2b;--olive:#5d6b3a;--red:#a23b2a;--muted:#6f6656}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",sans-serif;background:var(--paper);color:var(--ink);line-height:1.75;font-size:16px}
+  header{background:var(--ink);color:#f6f1e6;padding:48px 24px 36px}
+  header .wrap{max-width:1040px;margin:auto}
+  header h1{margin:0 0 6px;font-size:34px;letter-spacing:.3px}
+  header p{margin:0;color:#d9ccb0;max-width:760px}
+  nav{position:sticky;top:0;z-index:5;background:#ede4d1;border-bottom:1px solid var(--line)}
+  nav .wrap{max-width:1040px;margin:auto;display:flex;flex-wrap:wrap;gap:4px 14px;padding:10px 24px;font-size:14px}
+  nav a{color:var(--accent);text-decoration:none}
+  main{max-width:1040px;margin:auto;padding:12px 24px 80px}
+  section{margin-top:44px}
+  h2{font-size:24px;border-bottom:2px solid var(--accent);padding-bottom:6px;margin:0 0 16px}
+  h3{font-size:18px;margin:22px 0 8px;color:var(--olive)}
+  .grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+  .card b{display:block;margin-bottom:4px}
+  .no{border-right:4px solid var(--red)}
+  .yes{border-right:4px solid var(--olive)}
+  table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);font-size:14.5px}
+  th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}
+  th{background:#efe6d3}
+  code{font-family:Consolas,monospace;font-size:13px;background:#efe6d3;padding:1px 5px;border-radius:4px;direction:ltr;unicode-bidi:embed}
+  pre{direction:ltr;text-align:left;background:#2a2418;color:#efe6d3;padding:14px;border-radius:8px;overflow:auto;font-size:13px}
+  .flow{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+  .step{flex:1 1 150px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
+  .step .n{display:inline-block;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;text-align:center;line-height:26px;font-weight:bold;margin-left:6px}
+  .tree{direction:ltr;text-align:left;white-space:pre;font-family:Consolas,monospace;font-size:13px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;overflow:auto}
+  img{max-width:100%;border-radius:8px;border:1px solid var(--line)}
+  .note{color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Ordinary Ages V3</h1>
+  <p>استوديو رسوم متحركة بالكود فقط، لقناة شورتس تاريخية كوميدية: فيديو عمودي 9:16، مدته 30 ثانية، شخصيات 2D مرسومة بالكود داخل عالم 3D، بأصوات حقيقية ومزامنة شفاه. لا يوجد أي توليد صور أو فيديو بالذكاء الاصطناعي.</p>
+</div></header>
+
+<nav><div class="wrap">
+  <a href="#what">ما هو</a><a href="#lines">الخطوط الحمراء</a><a href="#tree">المجلدات</a><a href="#pipeline">خط الإنتاج</a>
+  <a href="#chars">الشخصيات</a><a href="#world">العالم 3D</a><a href="#episode">الحلقة P001</a><a href="#qa">الفحوص</a>
+  <a href="#learn">حلقة التعلم</a><a href="#skills">المهارات</a><a href="#cmds">الأوامر</a><a href="#status">الحالة</a>
+</div></nav>
+
+<main>
+
+<section id="what">
+<h2>ما هو المشروع</h2>
+<div class="grid">
+  <div class="card"><b>الشكل</b>Shorts عمودي 1080×1920، 30 إطاراً في الثانية، 30.00 ثانية بالضبط، والنهاية تلتف إلى البداية بلا شاشة ختام.</div>
+  <div class="card"><b>المحتوى</b>لحظة تاريخية حقيقية تُروى بكوميديا: رجل جادّ أمام موقف عبثي، مع مصادر حقيقية للتاريخ.</div>
+  <div class="card"><b>الرسم</b>الشخصيات تُرسم بـ Python + Cairo إلى "بطاقات" (إطارات PNG)، ثم توضع في عالم Three.js بكاميرا حقيقية.</div>
+  <div class="card"><b>الصوت</b>Fish Audio <code>s3-pro</code> لكل شخصية صوتها، و faster-whisper لتوقيت الكلمات ومزامنة الفم.</div>
+</div>
+</section>
+
+<section id="lines">
+<h2>الخطوط الحمراء (قواعد المالك)</h2>
+<div class="grid">
+  <div class="card no"><b>ممنوع</b>توليد صور أو فيديو بالذكاء الاصطناعي.</div>
+  <div class="card no"><b>ممنوع</b>موسيقى أو رياح أو whoosh. المؤثرات الصوتية من داخل المشهد فقط، بين ‎-18 و ‎-22 dB.</div>
+  <div class="card no"><b>ممنوع</b>رسم إنسان من الصفر: كل شخص يُرسم بـ <code>v35_rig</code> وملابسه من <code>oa_costume</code>.</div>
+  <div class="card no"><b>ممنوع</b>أن يتوقف العمل لسؤال المالك "أصلح؟": يُصلَّح العيب مباشرة.</div>
+  <div class="card yes"><b>واجب</b>ملابس وأسلحة حسب المكان والزمان الحقيقيين، والقبعة جزء من الرأس وليست ملصقة.</div>
+  <div class="card yes"><b>واجب</b>كل عيب = سطر في <code>DEFECTS.md</code> + قاعدة في المهارة + فحص آلي.</div>
+  <div class="card yes"><b>واجب</b>حد أقصى 4 دورات إصلاح للقطة الواحدة، ومراجع مستقل (sonnet) لا يعرف النية.</div>
+  <div class="card yes"><b>واجب</b>المفتاح السري في <code>key.txt</code> لا يُطبع أبداً.</div>
+</div>
+</section>
+
+<section id="tree">
+<h2>المجلدات</h2>
+<div class="tree">youtube auto/
+├── V3/                         ← المشروع
+│   ├── pipeline/               ← خط الإنتاج: 01 السكربت، 02 الصوت والتوقيت، 03 بوابة الجودة
+│   ├── engine/
+│   │   ├── oa_char/            ← الشخصيات: v35_rig.py، v35_lipsync.py، oa_studio/oa_costume.py
+│   │   ├── library/            ← مكتبة مشتركة: oa_lib.js (العالم 3D)، lewis.py (الرشاش)، emu.py، soldier_rig.py
+│   │   ├── toon_shader.js      ← تظليل كرتوني
+│   │   ├── motion_craft.js     ← حركة نابضية غير خطية
+│   │   └── comedy_camera.js    ← قواعد الكاميرا الكوميدية
+│   ├── drills/                 ← تمارين D1..D5 (جري الإيمو، تفرّق القطيع، الشاحنة، الرشاش، الأداة في 3 لقطات)
+│   ├── episodes/P001_emu_war_1932/
+│   │   ├── script.json         ← السكربت (مقفل بـ script.lock)
+│   │   ├── cards.py            ← خبز بطاقات 2D للحلقة
+│   │   ├── P001.js             ← الفيلم: اللقطات، الكاميرا، المواقع، الفحوص الداخلية
+│   │   ├── render.py / mix.py  ← رندر الصورة / مزج الصوت
+│   │   └── props.json          ← سجل الأدوات (لون وحجم ثابتان)
+│   ├── docs/                   ← DEFECTS.md، SCOREBOARD.md، HOOK-RETENTION-BIBLE.md …
+│   ├── graphify-out/           ← خريطة المشروع (graphify)
+│   ├── out/                    ← الفيديوهات النهائية v1، v2، v3
+│   └── NEXT-STEPS.md           ← أين وصل العمل
+├── Ordinary Ages v2/Engine/oa3d/ ← محرّك الرندر render.cjs + مجلد cards/
+└── Skills v3/                  ← هذا المجلد: نسخة المهارات + هذا الشرح</div>
+</section>
+
+<section id="pipeline">
+<h2>خط الإنتاج (لا تُتخطّى خطوة)</h2>
+<div class="flow">
+  <div class="step"><span class="n">1</span><b>السكربت</b><br>كتل مدتها 10 ث، والهوك أولاً. <code>01_validate_script.py</code> يقفل <code>script.lock</code>.</div>
+  <div class="step"><span class="n">2</span><b>الصوت</b><br>Fish Audio لكل سطر، ثم <code>02_measure_voice</code> ثم <code>02b_align_words</code> لتوقيت الكلمات.</div>
+  <div class="step"><span class="n">3</span><b>البطاقات 2D</b><br><code>cards.py</code> يخبز كل شخصية إطاراً إطاراً بالمزامنة والتمثيل، مع فحص اليد والشفاه.</div>
+  <div class="step"><span class="n">4</span><b>العالم 3D</b><br><code>P001.js</code> يبني الموقع والكاميرا لكل لقطة، ثم <code>render.py --stills</code> لعينات ثم <code>--mp4</code>.</div>
+  <div class="step"><span class="n">5</span><b>المزج والبوابة</b><br><code>mix.py</code> ثم <code>03_qa_gate.py</code> و<code>check_props</code> و<code>check_cards</code>، ثم مراجعة الإطارات.</div>
+</div>
+</section>
+
+<section id="chars">
+<h2>الشخصيات (هوية القناة)</h2>
+<table>
+<tr><th>الجزء</th><th>الملف</th><th>ماذا يفعل</th></tr>
+<tr><td>الأيدي</td><td><code>oa_hand_sdf.py</code> + <code>kids3D/.../db/hands.py</code></td><td>يد 3D حقيقية بأصابع ومفاصل، مقصوصة عند الرسغ بلا خط فاصل. تُركَّب في <code>soldier_rig.py</code> بسطر <code>install_into_oa_grip</code> (D-035)</td></tr>
+<tr><td>الجسم والوجه</td><td><code>engine/oa_char/v35_rig.py</code></td><td>جسم الحبة المميز للقناة، <code>FACE_ARCHETYPES</code> (لا يوجد وجهان متشابهان)، <code>register_character</code></td></tr>
+<tr><td>الملابس</td><td><code>oa_studio/oa_costume.py</code></td><td>قبعات 3D حقيقية (slouch، cap)، سترة الضابط، أكمام مطوية، جزمة طويلة، حزام Sam Browne، puttees</td></tr>
+<tr><td>الفم</td><td><code>v35_lipsync.py</code></td><td><code>DialogueLipSync.from_episode</code>: M/B/P يغلق الفم، F/V العضة، والفم ساكن حين يتكلم غيره</td></tr>
+<tr><td>الجندي 1932</td><td><code>engine/library/soldier_rig.py</code></td><td>مثال مرجعي: قبعة slouch، سترة صوف، puttees، حزام webbing</td></tr>
+<tr><td>الرشاش</td><td><code>engine/library/lewis.py</code></td><td>Lewis Mk I بأبعاد حقيقية بالسنتيمتر، <code>draw_gun</code>، <code>draw_grip_hand</code>، <code>HOLD</code></td></tr>
+<tr><td>الإيمو</td><td><code>engine/library/emu.py</code></td><td>دورة جري، رعي، انتباه، انطلاق</td></tr>
+</table>
+<p class="note">ترتيب رسم من يمسك سلاحاً: الذراع البعيدة خلف الصدر ← الجذع والرأس ← السلاح ← الذراع القريبة فوق السلاح.</p>
+</section>
+
+<section id="world">
+<h2>العالم 3D</h2>
+<div class="grid">
+  <div class="card"><b>oa_lib.js</b>أرض، شجيرات، عشب، سياج، شاحنة، خيمة، صندوق ذخيرة، دخان وفلاش وأظرف فارغة (<code>makeGunFX</code>)، قطيع الإيمو.</div>
+  <div class="card"><b>البطاقة في العالم</b>البطاقة 2D لوحة تواجه الكاميرا بموقع حقيقي بالمتر، فتظهر بالحجم الصحيح وبالعمق الصحيح.</div>
+  <div class="card"><b>الكاميرا</b>لكل لقطة <code>cam(t)</code> تعطي الموقع والهدف وزاوية العدسة، مع فحص <code>auditInFrame</code>: كل شيء داخل الإطار.</div>
+  <div class="card"><b>الإضاءة</b><code>setToonMood</code> لكل موقع (شمس الظهيرة في الأوتباك…)، وتظليل كرتوني من <code>toon_shader.js</code>.</div>
+</div>
+</section>
+
+<section id="episode">
+<h2>الحلقة P001 — حرب الإيمو 1932</h2>
+<table>
+<tr><th>المتكلم</th><th>السطر</th></tr>
+<tr><td>المدفعي</td><td>Sir, I hit it! Why is it still running?!</td></tr>
+<tr><td>الراوي</td><td>Australia's army was at war with twenty thousand emus.</td></tr>
+<tr><td>ميريديث</td><td>Put the gun on the truck. We'll run them down.</td></tr>
+<tr><td>الراوي</td><td>But emus sprint fifty kilometres an hour, and the truck couldn't keep up.</td></tr>
+<tr><td>الراوي</td><td>Within a week, the army retreated. And Major Meredith's report praised the enemy:</td></tr>
+<tr><td>ميريديث</td><td>They can face machine guns with the invulnerability of tanks.</td></tr>
+</table>
+<h3>اللقطات الخمس عشرة</h3>
+<p><code>S01 mcu_fire</code> · <code>S02 detail_brass</code> · <code>S03 wide_flock</code> · <code>S04 cu_disbelief</code> · <code>S05 wide_wall</code> · <code>S06 med_order</code> · <code>S07 wide_chase</code> · <code>S08 med_bed</code> · <code>S09 wide_lose</code> · <code>S10 cu_sag</code> · <code>S11 wide_camp</code> · <code>S12 detail_gun</code> · <code>S13 cu_quote</code> · <code>S14 wide_stare</code> · <code>S15 mcu_loop</code></p>
+<img src="assets/P001_final_qa.jpg" alt="ورقة فحص من 16 إطاراً من النسخة v3">
+<p class="note">16 إطاراً من النسخة v3 (ورقة <code>03_qa_gate</code>).</p>
+</section>
+
+<section id="qa">
+<h2>الفحوص الآلية</h2>
+<table>
+<tr><th>متى</th><th>الفحص</th><th>ماذا يمسك</th></tr>
+<tr><td>السكربت</td><td><code>01_validate_script.py</code>، <code>audit_retention.py</code> ≥ 90</td><td>البنية، الأصوات، الهوك، الحلقة</td></tr>
+<tr><td>الصوت</td><td><code>02_measure_voice</code>، <code>02b_align_words --verify</code></td><td>طول الكتل، سرعة الكلام، التزامن</td></tr>
+<tr><td>البطاقات</td><td><code>check_cards.py</code></td><td>كل إنسان على v35، ومسكة السلاح المعتمدة، و<code>hand_miss ≤ 1 سم</code></td></tr>
+<tr><td>قبل الرندر</td><td><code>CHECK().inframe</code>، <code>propframe</code></td><td>شخص أو أداة مقطوعة عند حافة الإطار</td></tr>
+<tr><td>الأدوات</td><td><code>check_props.py</code></td><td>تغيّر لون أو حجم الأداة بين اللقطات، وانتقالها بلا مشهد</td></tr>
+<tr><td>الفيديو النهائي</td><td><code>03_qa_gate.py</code></td><td>المواصفات، الإطارات الفارغة والمجمدة، الصوت، تباين الترجمة، مزامنة الشفاه</td></tr>
+<tr><td>بعد الفحوص</td><td>مراجع sonnet مستقل + <code>rubric.md</code></td><td>درجة من 100 وقائمة عيوب</td></tr>
+</table>
+</section>
+
+<section id="learn">
+<h2>حلقة التعلم</h2>
+<div class="flow">
+  <div class="step"><span class="n">1</span>بناء</div>
+  <div class="step"><span class="n">2</span>فحوص آلية</div>
+  <div class="step"><span class="n">3</span>مراجع مستقل</div>
+  <div class="step"><span class="n">4</span>إصلاح (4 دورات كحد أقصى)</div>
+  <div class="step"><span class="n">5</span>تسجيل في <code>SCOREBOARD.md</code></div>
+  <div class="step"><span class="n">6</span>عيب جديد: <code>DEFECTS.md</code> + قاعدة + فحص</div>
+</div>
+<p>سجل العيوب فيه 39 عيباً (نسخة منه: DEFECTS.md في هذا المجلد) حتى الآن. مثال: <b>D-028</b>، المالك قال "يده خلف الرشاش"، فصار فيه قاعدة <code>weapons.md</code> 2 وفحص <code>WEAPON_HOLD</code> في <code>check_cards.py</code>. العيب الذي يتكرر معناه أن الفحص ضعيف: يُقوّى الفحص، لا النص فقط.</p>
+</section>
+
+<section id="skills">
+<h2>المهارات (موجودة في هذا المجلد)</h2>
+<table>
+<tr><th>#</th><th>المجلد</th><th>الدور</th></tr>
+<tr><td>0</td><td><code>00_working-rules</code></td><td>قواعد العمل المحفوظة: لا أسأل "أصلح؟" بل أصلح مباشرة، وأراجع كل اللقطات بنفسي، وجلسة واحدة</td></tr>
+<tr><td>1</td><td><code>01_oa-production</code></td><td>المهارة الأم: كل القواعد مقسمة حسب المهمة، ومعها فحصا <code>check_props</code> و<code>check_cards</code></td></tr>
+<tr><td>2</td><td><code>02_killer-hook-retention</code></td><td>الهوك في أول 3 ثوانٍ، إعادة الهوك في الوسط، الحلقة 30→0، و<code>audit_retention.py</code></td></tr>
+<tr><td>3</td><td><code>03_oa-arm-acting</code></td><td>تمثيل الذراعين: دافع لكل إيماءة، وضعيات مسموحة فقط، وفحص الحركة قبل الرندر، مع الكود المصدري: <code>oa_gesture</code> و<code>oa_pill_limbs</code> و<code>handcheck</code></td></tr>
+<tr><td>4</td><td><code>04_oa-hands-sdf</code></td><td><b>الأيدي من kids3D</b>: يد ثلاثية الأبعاد (SDF) تُرسم بالحبر على الشخصية الـ 2D. فيها التركيب الإلزامي والوضعيات والزوايا ومسكات الأدوات، مع الكود المصدري الكامل (<code>db/hands.py</code> و<code>handsdf.py</code> و<code>oa_hand_sdf.py</code>) وصور المختبر</td></tr>
+<tr><td>5</td><td><code>05_graphify</code></td><td>خريطة المشروع المعرفية: أين كل شيء وما علاقته بغيره</td></tr>
+<tr><td>6</td><td><code>06_channel-bibles</code></td><td>كتب القناة التي تعتمد عليها المهارات: إخراج الكوميديا، الهوك والاستبقاء، وسجل التعلم <code>LEARNING-LOG</code></td></tr>
+</table>
+<p class="note">التفاصيل وطريقة العمل في <code>README.md</code> في هذا المجلد.</p>
+</section>
+
+<section id="cmds">
+<h2>الأوامر</h2>
+<pre>$PY = "C:\Users\bensa\Downloads\youtube auto\kids3D\kintsugi_horizon\.venv\Scripts\python.exe"   # Cairo
+
+cd V3\episodes\P001_emu_war_1932
+&amp; $PY cards.py gun_hook gun_truck gun_snap gun_prop     # bake 2D cards
+&amp; $PY render.py --stills 0.5,14,27.5                  # spot stills -> qa/stills.jpg
+&amp; $PY render.py --mp4                                 # P001_silent.mp4
+python mix.py                                         # P001_final.mp4
+
+cd V3
+python pipeline\03_qa_gate.py episodes\P001_emu_war_1932\P001_final.mp4
+python "..\Skills v3\01_oa-production\scripts\check_props.py" --registry episodes\P001_emu_war_1932\props.json --log episodes\P001_emu_war_1932\qa\props_log.json
+python "..\Skills v3\01_oa-production\scripts\check_cards.py" "..\Ordinary Ages v2\Engine\oa3d\cards\P001_*"</pre>
+</section>
+
+<section id="status">
+<h2>الحالة الآن</h2>
+<div class="grid">
+  <div class="card"><b>v1 ← v6</b>في <code>V3/out/</code>. النسخة v6 هي الأحدث، وكل أيديها أيدي SDF من kids3D.</div>
+  <div class="card"><b>مسكة الرشاش (D-033)</b>اليد اليسرى على المقبض كما في v2. اليد اليمنى، وهي يد SDF، تلف أصابعها على الغلاف من تحت. القاعدة: صلّح اليد التي ذكرها المالك فقط.</div>
+  <div class="card"><b>التالي</b>كل الخطوات مكتوبة في <code>V3/NEXT-STEPS.md</code>.</div>
+</div>
+</section>
+
+</main>
+</body>
+</html>
