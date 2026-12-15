@@ -71,7 +71,7 @@ python scripts/audit_retention.py --script <path/to/script.json|txt> --format sh
 ```
 
 Supported formats: `short-15`, `short-30`, `short-60`, `long-form`.
-- **PASS requirement:** Score `>= 80/100` AND **0 blocking errors** (zero throat-clearing, zero outro cliff phrases, valid hook word budget, valid caption length, causal flow check).
+- **PASS requirement:** Score `>= 80/100` (default baseline; stricter channels such as Ordinary Ages pass `--min-score 90`) AND **0 blocking errors** (zero throat-clearing, zero outro cliff phrases, valid hook word budget, valid caption length, causal flow check).
 - If any check fails, fix the flagged line and re-run until `PASS`.
 
 ---

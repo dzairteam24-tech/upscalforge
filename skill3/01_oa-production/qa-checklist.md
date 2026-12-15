@@ -4,7 +4,7 @@
 | When | Command | Catches |
 |---|---|---|
 | Script locked | `python pipeline/01_validate_script.py --script S --duration-seconds 30` (+ `directing_audit`) | structure, voices, tags, flashy-shot budget |
-| Script retention | `python <killer-hook-retention>/scripts/audit_retention.py ...` ≥ 90 | hook, re-hook, loop |
+| Script retention | `python <killer-hook-retention>/scripts/audit_retention.py --min-score 90 ...` | hook, re-hook, loop (channel bar = 90) |
 | Voice recorded | `python pipeline/02_measure_voice.py --script S --voice-dir A` | block length, WPM, clipping |
 | Words aligned | `python pipeline/02b_align_words.py ... --verify` | sync, stale wav_t0 |
 | Before render | `auditShotCohesion(shots)` in film file | pitch, FOV, side-top, ping-pong, budget |

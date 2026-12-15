@@ -1,2 +1,3 @@
-- [Autonomous session chain](autonomous-session-chain.md) — auto-start next session, self-review frames, sonnet=writing/opus=code
+- [Unified policy](../POLICY.md) — 1 session per episode, retention >= 90, SDF hands (+ D-036 exception), episode-end owner gate
+- [Autonomous session chain](autonomous-session-chain.md) — 1 session per episode (fresh session only for new episodes), self-review frames, opus=code/script & sonnet=review
 - [Never ask, always fix](never-ask-always-fix.md) — no 'fix it?' buttons; review all shots, fix, make rules, delete dead code

@@ -11,7 +11,7 @@ Full playbook: global skill `killer-hook-retention` (SKILL.md + `scripts/audit_r
 - **10.00–10.35 s** clean turn silence → new set/mood, voice Δspeed ≥ 0.08; **10.35–15.8 s re-hook**
   escalation + insert; **16–20 s** pre-payoff squeeze.
 - **No end card.** Final syllable lands 29.60–29.82 s; loop `30 → 0` invisibly (callback / irony / match-cut).
-- `audit_retention.py` score ≥ 90 before recording voice.
+- `audit_retention.py --min-score 90` must PASS before recording voice (Ordinary Ages enforces `90` over the linter's generic `80` default).
 
 ## Comedy
 - Straight-man vs clown contrast in voice and acting; use `comedic_delivery_presets` (#020).

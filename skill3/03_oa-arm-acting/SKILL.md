@@ -31,7 +31,7 @@ When the owner rejects something new: add a row here, then make the engine or th
 4. **Stills first.** `--preview --at` on every stroke frame; look at each hand at full size and answer the questions in 3.
 5. **Motion check.** `python tools/handcheck.py <film>` over the WHOLE film must say PASS. It writes the stamp that the film's
    `--render` requires (`handcheck.require`); any later change to the film or the arm code needs a new PASS.
-6. **Show the owner IMAGES** (strips from `--strip a b`, close crops), never a video, until he approves the arms.
+6. **Review sheets & owner gate.** Build image sheets (strips from `--strip a b`, close crops) for the independent reviewer; do not ask or pause mid-scene — owner frame approval runs at the episode-end gate only (`../POLICY.md`, `00_working-rules/never-ask-always-fix.md`).
 
 ## 2. Rules (numbers are this channel's standard, tuned on e005; opinion where not sourced)
 
@@ -80,7 +80,7 @@ polar coordinates around its shoulder; the arm folds 6-18 % mid-swing (elbow lea
 5. Do the two hands differ (height, timing), and does the second one also face the listener?
 6. Does a held thing sit in the palm at its real size (PROPSIZE x HAND_K), with nothing passing through it or the body?
 
-## 4. Files
+## 4. Files (V2 paths below; in V3.6 see `V3/engine/oa_char/oa_studio/` and `01_oa-production/scripts/check_cards.py`)
 
 - `Engine/oa_studio/oa_gesture.py`: POSES, NEAR_ONLY, CONTACT, KINDS, Track, pair, check_pose, outside.
 - `Engine/oa_studio/oa_pill_limbs.py`: draws `{'rel': (angle, reach), 'wrist': deg}` from the real shoulder; `elbow_pick` (a real elbow); clears the

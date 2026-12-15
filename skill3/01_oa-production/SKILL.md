@@ -55,10 +55,10 @@ automated check that enforces it. Long background lives in the linked docs; do n
    `scripts/` or an existing gate when it is measurable. A defect that recurs means the rule or
    check was too weak: strengthen the check, not just the text.
 
-## Token discipline
-- `grep` large files; never read a whole file over ~200 lines unless editing it.
+## Token & session discipline (see `../POLICY.md`)
+- `grep` large files; never read a whole file over ~200 lines unless editing it. Do **not** preload `05_graphify/SKILL.md` or `LEARNING-LOG.md` at session start.
 - Shell commands print summaries (`| tail`). Images: small contact sheet first, zoom only on suspects.
-- One task/stage per session; progress goes in `V3/NEXT-STEPS.md`.
+- **One session per episode** (never start a new session per stage; open a fresh session only for a brand-new episode or after a full engine refactor). Progress goes in `V3/NEXT-STEPS.md`.
 
 ## Model routing
 Creative script/hook → Opus. Code, animation, engine → Opus. Checklist review, scoring → Sonnet subagent.

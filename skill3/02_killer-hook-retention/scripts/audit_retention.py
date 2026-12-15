@@ -139,6 +139,7 @@ def audit_script(
     segments: list[str],
     fmt: str,
     caption_hook: str = "",
+    min_score: int = 80,
 ) -> dict[str, Any]:
     lim = FORMAT_LIMITS[fmt]
     errors: list[str] = []
@@ -259,11 +260,12 @@ def audit_script(
         passes.append("Closing sentence is grammatically complete & TTS-loop safe.")
 
     score = max(0, min(100, score))
-    passed = (len(errors) == 0) and (score >= 80)
+    passed = (len(errors) == 0) and (score >= min_score)
 
     return {
         "pass": passed,
         "score": score,
+        "min_score": min_score,
         "format": fmt,
         "segment_count": len(segments),
         "total_words": len(words_of(full_text)),
@@ -280,12 +282,13 @@ def main() -> int:
     ap.add_argument("--script", required=True, type=Path, help="Path to script (.json, .txt, or .md)")
     ap.add_argument("--format", choices=tuple(FORMAT_LIMITS), default="short-30")
     ap.add_argument("--caption-hook", type=str, default="", help="Optional Frame-0 on-screen text hook to check")
+    ap.add_argument("--min-score", type=int, default=80, help="Minimum passing score (default: 80; Ordinary Ages uses 90)")
     ap.add_argument("--json", action="store_true", help="Emit machine-readable JSON")
     args = ap.parse_args()
 
     segments, meta = load_segments(args.script)
     cap = args.caption_hook or str(meta.get("hook_caption") or "")
-    report = audit_script(segments, args.format, caption_hook=cap)
+    report = audit_script(segments, args.format, caption_hook=cap, min_score=args.min_score)
 
     if args.json:
         print(json.dumps(report, ensure_ascii=False, indent=2))

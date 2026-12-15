@@ -45,7 +45,7 @@ After it, an arm's `hand=` name is an SDF pose: `'fist'`, `'hammer'` (wrapped ro
 bake 4-6 variants of the same frame side by side (an env var read by the baker, removed once picked) and pick at 400 %.
 
 ## 5. Rules
-1. Never draw a hand with 2D shapes (ellipse fists, thumb strips): that is D-035. The only hands are `draw_sdf_hand` hands.
+1. Never draw a hand with 2D shapes (ellipse fists, thumb strips): that is D-035. Live hands must use `draw_sdf_hand` **unless** explicitly frozen as `hand='2d:<pose>'` by owner approval (Rule 6 / D-036, e.g. P001 Lewis support hand `'2d:fist'`).
 2. Wrist: the SDF stub is clipped to the forearm (`_clip_wrist_to_forearm`) — no seam, no wrist patch. A visible seam = wrong `arm_end`.
 3. A hand that holds something wraps it: fingers round the far side, thumb on the near side or over the top; never a fist floating
    beside the object ("punching" read).
